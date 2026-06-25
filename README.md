@@ -396,7 +396,3 @@ All authenticated routes expect the `jobportal_token` cookie (`credentials: "inc
 ## License
 
 Private project (`"private": true` in `package.json`). Adjust licensing as needed for your deployment.
-# jobhiringpoint
-# jobhiringpoint
-# jobhiringpoint
-# jobhiringpoint
