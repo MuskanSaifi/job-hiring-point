@@ -30,11 +30,12 @@ export const metadata: Metadata = {
     "Search jobs by category, upload your resume, and connect with verified employers on Job Hiring Point.",
   icons: {
     icon: [
-      { url: "/assets/favicon.ico" },
-      { url: "/assets/favicon.ico", sizes: "32x32", type: "image/x-icon" },
+      { url: "/assets/favicon.ico", sizes: "any" },
+      { url: "/assets/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/assets/favicon-16.png", sizes: "16x16", type: "image/png" },
     ],
     shortcut: "/assets/favicon.ico",
-    apple: "/assets/apple-touch-icon.png",
+    apple: { url: "/assets/apple-touch-icon.png", sizes: "180x180" },
   },
 };
 

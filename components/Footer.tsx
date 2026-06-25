@@ -45,7 +45,7 @@ export function Footer() {
     <footer className="mt-auto bg-brand text-slate-300">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-1">
-          <Logo imageClassName="h-14 w-[140px]" />
+          <Logo imageClassName="h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem]" />
           <p className="mt-4 text-sm leading-relaxed text-slate-400">
             India&apos;s trusted job portal connecting talent with top
             employers. Find jobs, apply easily, grow your career.

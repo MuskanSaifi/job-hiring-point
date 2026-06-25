@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const LOGO_SRC = "/assets/logo.jpeg";
+const LOGO_SRC = "/assets/4.png";
 
 type LogoProps = {
   href?: string;
@@ -13,7 +13,7 @@ type LogoProps = {
 export function Logo({
   href = "/",
   className = "",
-  imageClassName = "h-10 w-[110px] sm:h-11 sm:w-[120px]",
+  imageClassName = "h-12 w-12 sm:h-14 sm:w-14",
   priority = false,
 }: LogoProps) {
   return (
@@ -24,8 +24,8 @@ export function Logo({
       <Image
         src={LOGO_SRC}
         alt="Job Hiring Point"
-        width={160}
-        height={160}
+        width={1080}
+        height={1080}
         unoptimized
         priority={priority}
         className={`object-contain object-left ${imageClassName}`}
