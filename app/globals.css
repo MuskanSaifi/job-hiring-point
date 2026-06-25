@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --brand: #003b49;
+  --brand-dark: #002830;
+  --brand-light: #008ca1;
+  --brand-muted: #e8f5f7;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Logo palette — Job Hiring Point */
+  --color-brand: #003b49;
+  --color-brand-dark: #002830;
+  --color-brand-light: #008ca1;
+  --color-brand-lighter: #00a3ba;
+  --color-brand-50: #e8f5f7;
+  --color-brand-100: #cceef3;
+  --color-brand-200: #99dde7;
+
+  /* Map default blue utilities to brand colors site-wide */
+  --color-blue-50: #e8f5f7;
+  --color-blue-100: #cceef3;
+  --color-blue-200: #99dde7;
+  --color-blue-300: #66cddb;
+  --color-blue-400: #33b8c8;
+  --color-blue-500: #008ca1;
+  --color-blue-600: #008ca1;
+  --color-blue-700: #003b49;
+  --color-blue-800: #002830;
+  --color-blue-900: #003b49;
+
+  --color-sky-50: #eef8fa;
+  --color-sky-100: #d9f0f4;
+  --color-sky-200: #b8e4ec;
+
+  --color-indigo-50: #e8f5f7;
+  --color-indigo-100: #cceef3;
+  --color-indigo-200: #99dde7;
+  --color-indigo-300: #66cddb;
+  --color-indigo-400: #33b8c8;
+  --color-indigo-500: #008ca1;
+  --color-indigo-600: #008ca1;
+  --color-indigo-700: #003b49;
+  --color-indigo-800: #002830;
+  --color-indigo-900: #003b49;
+  --color-indigo-950: #001a22;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand-light) 25%, white);
+}

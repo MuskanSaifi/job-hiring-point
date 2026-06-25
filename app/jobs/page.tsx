@@ -1,0 +1,210 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import {
+  JobFiltersSidebar,
+  type JobFilters,
+} from "@/components/jobs/JobFiltersSidebar";
+import { JobListCard } from "@/components/jobs/JobListCard";
+
+type Job = {
+  _id: string;
+  title: string;
+  location: string;
+  salaryMin: number;
+  salaryMax: number;
+  experienceMinYears: number;
+  isFeatured?: boolean;
+  requiredSkills?: string[];
+  createdAt?: string;
+  companyId?: { name?: string; industry?: string };
+};
+
+type CatOption = { _id: string; name: string; slug: string };
+
+const EMPTY_FILTERS: JobFilters = {
+  q: "",
+  location: "",
+  salaryMin: "",
+  salaryMax: "",
+  experience: "",
+  category: "",
+};
+
+function readFiltersFromUrl(): JobFilters {
+  if (typeof window === "undefined") return EMPTY_FILTERS;
+  const sp = new URLSearchParams(window.location.search);
+  return {
+    q: sp.get("q") || "",
+    location: sp.get("location") || "",
+    salaryMin: sp.get("salaryMin") || "",
+    salaryMax: sp.get("salaryMax") || "",
+    experience: sp.get("experience") || "",
+    category: sp.get("category") || "",
+  };
+}
+
+export default function JobsPage() {
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [total, setTotal] = useState(0);
+  const [categories, setCategories] = useState<CatOption[]>([]);
+  const [filters, setFilters] = useState<JobFilters>(EMPTY_FILTERS);
+  const [sort, setSort] = useState<"relevance" | "salary" | "date">(
+    "relevance"
+  );
+  const [mobileFilters, setMobileFilters] = useState(false);
+
+  useEffect(() => {
+    setFilters(readFiltersFromUrl());
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const res = await fetch("/api/categories");
+      const data = await res.json();
+      const raw = (data.categories || []) as {
+        _id: string;
+        name: string;
+        slug: string;
+      }[];
+      setCategories(
+        raw.map((c) => ({ _id: c._id, name: c.name, slug: c.slug }))
+      );
+    })();
+  }, []);
+
+  useEffect(() => {
+    const sp = new URLSearchParams();
+    if (filters.q) sp.set("q", filters.q);
+    if (filters.location) sp.set("location", filters.location);
+    if (filters.salaryMin) sp.set("salaryMin", filters.salaryMin);
+    if (filters.salaryMax) sp.set("salaryMax", filters.salaryMax);
+    if (filters.experience && filters.experience !== "0")
+      sp.set("experience", filters.experience);
+    if (filters.category) sp.set("category", filters.category);
+
+    let cancelled = false;
+    (async () => {
+      const res = await fetch(`/api/jobs?${sp.toString()}`);
+      const data = await res.json();
+      if (!cancelled) {
+        setJobs(data.jobs || []);
+        setTotal(data.total ?? 0);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [filters]);
+
+  const sortedJobs = useMemo(() => {
+    const list = [...jobs];
+    if (sort === "salary") {
+      list.sort((a, b) => b.salaryMax - a.salaryMax);
+    } else if (sort === "date") {
+      list.sort(
+        (a, b) =>
+          new Date(b.createdAt || 0).getTime() -
+          new Date(a.createdAt || 0).getTime()
+      );
+    }
+    return list;
+  }, [jobs, sort]);
+
+  function patchFilters(patch: Partial<JobFilters>) {
+    setFilters((f) => ({ ...f, ...patch }));
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Browse jobs</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              {total} openings in India
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileFilters((v) => !v)}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm lg:hidden"
+          >
+            <SlidersHorizontal className="size-4" />
+            Filters
+          </button>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <div
+            className={`${mobileFilters ? "block" : "hidden"} lg:block lg:sticky lg:top-24 lg:self-start`}
+          >
+            <JobFiltersSidebar
+              filters={filters}
+              categories={categories}
+              onChange={patchFilters}
+              onClear={() => setFilters(EMPTY_FILTERS)}
+            />
+          </div>
+
+          <div className="min-w-0">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+              <p className="text-sm text-slate-600">
+                {sortedJobs.length > 0 ? (
+                  <>
+                    <span className="font-semibold text-slate-800">1</span>
+                    {" – "}
+                    <span className="font-semibold text-slate-800">
+                      {sortedJobs.length}
+                    </span>
+                    {" of "}
+                    <span className="font-semibold text-slate-800">
+                      {total}
+                    </span>
+                    {" Jobs"}
+                  </>
+                ) : (
+                  "No jobs found"
+                )}
+              </p>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-slate-500">Sort by:</span>
+                <select
+                  value={sort}
+                  onChange={(e) =>
+                    setSort(e.target.value as "relevance" | "salary" | "date")
+                  }
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm font-medium text-slate-800 outline-none focus:border-blue-500"
+                >
+                  <option value="relevance">Relevance</option>
+                  <option value="date">Date</option>
+                  <option value="salary">Salary</option>
+                </select>
+              </div>
+            </div>
+
+            <ul className="flex flex-col gap-3">
+              {sortedJobs.map((job) => (
+                <JobListCard key={job._id} job={job} />
+              ))}
+            </ul>
+
+            {sortedJobs.length === 0 && (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-white py-16 text-center">
+                <p className="text-slate-500">No jobs match your filters.</p>
+                <button
+                  type="button"
+                  onClick={() => setFilters(EMPTY_FILTERS)}
+                  className="mt-3 text-sm font-semibold text-blue-600 hover:underline"
+                >
+                  Clear all filters
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
