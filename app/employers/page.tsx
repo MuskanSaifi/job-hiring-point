@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import {
+  BarChart3,
+  Building2,
+  CreditCard,
+  Shield,
+  UserCheck,
+  Users,
+} from "lucide-react";
+import { MarketingLanding } from "@/components/marketing/MarketingLanding";
+
+export const metadata: Metadata = {
+  title: "For Employers",
+  description: "Post jobs, review applicants, and hire faster with Job Hiring Point.",
+};
+
+export default function EmployersPage() {
+  return (
+    <MarketingLanding
+      badge="For employers"
+      title="Hire the right talent, faster"
+      subtitle="Post openings, manage applicants, and reach screened candidates — with flexible plans for startups and enterprises."
+      primaryCta={{ label: "Post a hiring requirement", href: "/hire" }}
+      secondaryCta={{ label: "View pricing", href: "/pricing" }}
+      stats={[
+        { value: "8K+", label: "Candidates" },
+        { value: "3 plans", label: "From free" },
+        { value: "ATS", label: "Built-in" },
+        { value: "Razorpay", label: "Secure pay" },
+      ]}
+      features={[
+        {
+          icon: Building2,
+          title: "Company profile",
+          desc: "Showcase your brand with a dedicated company page candidates can explore before applying.",
+        },
+        {
+          icon: Users,
+          title: "Applicant tracking",
+          desc: "Review, shortlist, reject, or hire applicants from a clear dashboard.",
+        },
+        {
+          icon: UserCheck,
+          title: "Browse candidates",
+          desc: "Search the talent pool and reach out to matching profiles.",
+        },
+        {
+          icon: BarChart3,
+          title: "Featured listings",
+          desc: "Boost visibility with featured job posts that appear first in search results.",
+        },
+        {
+          icon: CreditCard,
+          title: "Flexible subscriptions",
+          desc: "Start free, upgrade to Pro or Premium when you need more active job slots.",
+        },
+        {
+          icon: Shield,
+          title: "Verified platform",
+          desc: "Moderated listings and secure payments through Razorpay.",
+        },
+      ]}
+    />
+  );
+}

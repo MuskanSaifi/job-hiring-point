@@ -32,24 +32,24 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-brand-100 bg-white/95 shadow-sm backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
+    <header className="sticky top-0 z-50 border-b border-brand-100/80 bg-white/90 shadow-sm backdrop-blur-lg">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5">
         <Logo priority />
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex">
-          <Link href="/apply" className="transition hover:text-blue-600">
+          <Link href="/apply" className="transition hover:text-brand-light">
             Find Jobs
           </Link>
-          <Link href="/hire" className="transition hover:text-blue-600">
+          <Link href="/hire" className="transition hover:text-brand-light">
             Find Companies
           </Link>
-          <Link href="/career-tips" className="transition hover:text-blue-600">
+          <Link href="/career-tips" className="transition hover:text-brand-light">
             Career Tips
           </Link>
-          <Link href="/resources" className="transition hover:text-blue-600">
+          <Link href="/resources" className="transition hover:text-brand-light">
             Resources
           </Link>
-          <Link href="/salaries" className="transition hover:text-blue-600">
+          <Link href="/salaries" className="transition hover:text-brand-light">
             Salaries
           </Link>
         </nav>
@@ -111,7 +111,7 @@ export function Navbar() {
           {!loading && user?.role === "job_seeker" && (
             <Link
               href="/seeker/dashboard"
-              className="text-sm font-semibold text-blue-600 hover:underline"
+              className="text-sm font-semibold text-brand-light hover:underline"
             >
               Dashboard
             </Link>
@@ -119,7 +119,7 @@ export function Navbar() {
           {!loading && user?.role === "employer" && (
             <Link
               href="/employer/dashboard"
-              className="text-sm font-semibold text-blue-600 hover:underline"
+              className="text-sm font-semibold text-brand-light hover:underline"
             >
               Employer
             </Link>
@@ -127,7 +127,7 @@ export function Navbar() {
           {!loading && user?.role === "admin" && (
             <Link
               href="/admin"
-              className="text-sm font-semibold text-blue-600 hover:underline"
+              className="text-sm font-semibold text-brand-light hover:underline"
             >
               Admin
             </Link>
@@ -136,7 +136,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => void logout()}
-              className="text-sm text-slate-500 hover:text-blue-600"
+              className="text-sm text-slate-500 hover:text-brand-light"
             >
               Log out
             </button>

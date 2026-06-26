@@ -130,6 +130,15 @@ export function LoginForm() {
           />
         </Field>
 
+        <div className="flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-xs font-semibold text-brand-light hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
         <PrimaryButton type="submit" disabled={loading}>
           {loading ? "Signing in…" : "Sign in"}
         </PrimaryButton>

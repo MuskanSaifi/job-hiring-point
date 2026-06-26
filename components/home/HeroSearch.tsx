@@ -11,92 +11,99 @@ export function HeroSearch() {
 
   return (
     <div className="w-full">
-      <div className="rounded-2xl border border-slate-100/80 bg-white p-4 shadow-[0_8px_40px_-8px_rgba(0,140,161,0.18)] md:rounded-3xl md:p-5 lg:p-6">
-        <div className="mb-5 flex gap-8 border-b border-slate-100">
-          <button
-            type="button"
-            onClick={() => setTab("jobs")}
-            className={`border-b-2 pb-3 text-sm font-semibold transition ${
-              tab === "jobs"
-                ? "border-brand-light text-brand-light"
-                : "border-transparent text-slate-500 hover:text-slate-700"
-            }`}
-          >
-            Find Jobs
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("companies")}
-            className={`border-b-2 pb-3 text-sm font-semibold transition ${
-              tab === "companies"
-                ? "border-brand-light text-brand-light"
-                : "border-transparent text-slate-500 hover:text-slate-700"
-            }`}
-          >
-            Find Companies
-          </button>
+      <div className="overflow-hidden rounded-2xl border border-slate-100/90 bg-white shadow-[0_12px_48px_-12px_rgba(0,59,73,0.15)] md:rounded-3xl">
+        {/* Segmented tabs */}
+        <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-3 md:px-6">
+          <div className="inline-flex rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
+            <button
+              type="button"
+              onClick={() => setTab("jobs")}
+              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+                tab === "jobs"
+                  ? "bg-brand-light text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Find Jobs
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("companies")}
+              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+                tab === "companies"
+                  ? "bg-brand-light text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Find Companies
+            </button>
+          </div>
         </div>
 
-        {tab === "jobs" ? (
-          <div className="rounded-2xl border border-slate-100 bg-brand-50/50 p-5 sm:p-6">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-brand-light/15 text-brand-light">
-              <Briefcase className="size-5" />
-            </div>
-            <h3 className="mt-4 text-lg font-bold text-slate-900">Apply for a job</h3>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-600">
-              One profile — we match you to relevant openings. Fill the form with your
-              skills, experience, and preferred role.
-            </p>
-            <ul className="mt-4 space-y-1.5 text-sm text-slate-600">
-              <li>• Full name, mobile & city</li>
-              <li>• Category, experience & qualification</li>
-              <li>• Role you are looking for</li>
-            </ul>
-            <Link
-              href="/apply"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-light px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand-light/20 transition hover:bg-brand"
+        <div className="p-4 md:p-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            {/* Job seeker card */}
+            <div
+              className={`group flex flex-col rounded-2xl border p-5 transition-all duration-300 sm:p-6 ${
+                tab === "jobs"
+                  ? "border-brand-200 bg-gradient-to-br from-brand-50 to-white shadow-md ring-1 ring-brand-100"
+                  : "border-slate-100 bg-slate-50/60 opacity-75 md:opacity-60"
+              } ${tab === "companies" ? "hidden md:flex" : "flex"}`}
             >
-              Open application form
-              <ArrowRight className="size-4" />
-            </Link>
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-5 sm:p-6">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
-              <Building2 className="size-5" />
+              <div className="flex size-12 items-center justify-center rounded-xl bg-brand-light/15 text-brand-light">
+                <Briefcase className="size-5" />
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-slate-900">Apply for a job</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                Fill your details — we match you to relevant openings.
+              </p>
+              <Link
+                href="/apply"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-brand-light transition group-hover:gap-2.5"
+              >
+                Open form
+                <ArrowRight className="size-4" />
+              </Link>
             </div>
-            <h3 className="mt-4 text-lg font-bold text-slate-900">
-              Post a hiring requirement
-            </h3>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-600">
-              Tell us what you need — get a screened, consent-shared shortlist of
-              matching candidates.
-            </p>
-            <ul className="mt-4 space-y-1.5 text-sm text-slate-600">
-              <li>• Company & contact details</li>
-              <li>• Role, category & location</li>
-              <li>• Number of vacancies</li>
-            </ul>
-            <Link
-              href="/hire"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-white shadow-md shadow-orange-500/20 transition hover:bg-orange-600"
-            >
-              Open hiring form
-              <ArrowRight className="size-4" />
-            </Link>
-          </div>
-        )}
 
-        <p className="mt-4 border-t border-slate-100 pt-3 text-center text-xs text-slate-500">
-          Want to browse first?{" "}
-          <Link href="/jobs" className="font-semibold text-brand-light hover:underline">
-            Search all jobs
-          </Link>
-          {" · "}
-          <Link href="/companies" className="font-semibold text-brand-light hover:underline">
-            View companies
-          </Link>
-        </p>
+            {/* Employer card */}
+            <div
+              className={`group flex flex-col rounded-2xl border p-5 transition-all duration-300 sm:p-6 ${
+                tab === "companies"
+                  ? "border-orange-200 bg-gradient-to-br from-orange-50 to-white shadow-md ring-1 ring-orange-100"
+                  : "border-slate-100 bg-slate-50/60 opacity-75 md:opacity-60"
+              } ${tab === "jobs" ? "hidden md:flex" : "flex"}`}
+            >
+              <div className="flex size-12 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                <Building2 className="size-5" />
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-slate-900">
+                Post a hiring requirement
+              </h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                Tell us what you need — get a screened shortlist.
+              </p>
+              <Link
+                href="/hire"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-orange-600 transition group-hover:gap-2.5"
+              >
+                Open form
+                <ArrowRight className="size-4" />
+              </Link>
+            </div>
+          </div>
+
+          <p className="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+            Want to browse first?{" "}
+            <Link href="/jobs" className="font-semibold text-brand-light hover:underline">
+              Search all jobs
+            </Link>
+            {" · "}
+            <Link href="/companies" className="font-semibold text-brand-light hover:underline">
+              View companies
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

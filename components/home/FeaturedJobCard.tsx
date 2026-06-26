@@ -58,7 +58,7 @@ export function FeaturedJobCard({ job }: { job: HomeJob }) {
   return (
     <Link
       href={`/jobs/${job._id}`}
-      className="group relative flex min-w-[280px] max-w-[300px] shrink-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:shadow-lg"
+      className="group relative flex min-w-[280px] max-w-[300px] shrink-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg"
     >
       <button
         type="button"
@@ -73,7 +73,7 @@ export function FeaturedJobCard({ job }: { job: HomeJob }) {
       </button>
 
       <div className="flex items-center gap-2.5 pr-8">
-        <div className="flex size-11 items-center justify-center rounded-xl bg-slate-50 text-sm font-bold text-blue-600 ring-1 ring-slate-100">
+        <div className="flex size-11 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-light ring-1 ring-brand-100">
           {(job.companyId?.name || "Co").slice(0, 2).toUpperCase()}
         </div>
         <div className="min-w-0">
@@ -88,7 +88,7 @@ export function FeaturedJobCard({ job }: { job: HomeJob }) {
         </div>
       </div>
 
-      <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-blue-600">
+      <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-brand-light">
         {job.title}
       </h3>
       <p className="mt-1 text-sm text-slate-500">{job.location}</p>
@@ -97,7 +97,7 @@ export function FeaturedJobCard({ job }: { job: HomeJob }) {
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <span className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+        <span className="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand">
           Full Time
         </span>
         {job.requiredSkills?.slice(0, 2).map((s) => (

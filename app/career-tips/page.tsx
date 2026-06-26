@@ -1,46 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage } from "@/components/marketing/ContentPage";
+import { CAREER_ARTICLES } from "@/lib/career-articles";
 
 export const metadata: Metadata = { title: "Career Tips" };
-
-const ARTICLES = [
-  {
-    title: "How to write a resume that gets shortlisted",
-    excerpt: "Structure your resume with clear sections, quantify achievements, and tailor skills to each role.",
-    href: "/resources",
-  },
-  {
-    title: "Ace your first job interview",
-    excerpt: "Research the company, prepare STAR-format answers, and follow up with a thank-you note.",
-    href: "/resources",
-  },
-  {
-    title: "Switching careers in 2026",
-    excerpt: "Identify transferable skills, upskill with online courses, and network on LinkedIn.",
-    href: "/resources",
-  },
-  {
-    title: "Negotiating your salary offer",
-    excerpt: "Know market rates, consider total compensation, and negotiate respectfully after an offer.",
-    href: "/salaries",
-  },
-];
 
 export default function CareerTipsPage() {
   return (
     <ContentPage
       title="Career Tips"
-      subtitle="Expert advice to grow your career — similar to Naukri's career guidance section."
+      subtitle="Expert advice to grow your career — resumes, interviews, salary, and more."
     >
       <div className="not-prose grid gap-4 sm:grid-cols-2">
-        {ARTICLES.map((a) => (
+        {CAREER_ARTICLES.map((a) => (
           <Link
-            key={a.title}
-            href={a.href}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand-200 hover:shadow-md"
+            key={a.slug}
+            href={`/career-tips/${a.slug}`}
+            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md"
           >
-            <h2 className="font-bold text-slate-900">{a.title}</h2>
+            <span className="text-xs font-semibold uppercase tracking-wide text-brand-light">
+              {a.category} · {a.readMinutes} min
+            </span>
+            <h2 className="mt-2 font-bold text-slate-900">{a.title}</h2>
             <p className="mt-2 text-sm text-slate-600">{a.excerpt}</p>
             <span className="mt-3 inline-block text-sm font-semibold text-brand-light">
               Read more →
@@ -48,6 +29,9 @@ export default function CareerTipsPage() {
           </Link>
         ))}
       </div>
+      <p className="mt-8">
+        <Link href="/blog">View all on our blog →</Link>
+      </p>
     </ContentPage>
   );
 }

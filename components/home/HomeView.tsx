@@ -56,6 +56,8 @@ const AVATARS = [
   "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=64&h=64&fit=crop",
 ];
 
+const HERO_IMAGE = "/assets/hero-woman.jpg";
+
 export function HomeView({
   categories,
   popularJobs,
@@ -101,35 +103,54 @@ export function HomeView({
                   Explore thousands of job opportunities from top companies and
                   take the next step in your career.
                 </p>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  <Link
+                    href="/jobs"
+                    className="inline-flex items-center rounded-xl bg-brand-light px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-light/25 transition hover:bg-brand"
+                  >
+                    Browse Jobs
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="inline-flex items-center rounded-xl border-2 border-brand-200 bg-white px-5 py-2.5 text-sm font-bold text-brand transition hover:border-brand-light hover:bg-brand-50"
+                  >
+                    Create Profile
+                  </Link>
+                </div>
                 <HeroQuickStats />
               </div>
 
               <div className="relative z-10 order-3 mx-auto w-full max-w-[440px] lg:order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:mx-0 lg:justify-self-end">
                 <div className="relative aspect-[4/5] w-full max-w-full">
                   <div
-                    className="absolute bottom-2 left-1/2 aspect-square w-full max-w-[100%] -translate-x-1/2 rounded-full bg-sky-200/50"
+                    className="absolute bottom-2 left-1/2 aspect-square w-full max-w-full -translate-x-1/2 rounded-full bg-brand-100/60"
                     aria-hidden
                   />
-                  <div className="relative z-10 flex h-full items-end justify-center overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-brand-100 via-sky-100 to-brand-50">
-                    <div
-                      className="mb-0 h-[85%] w-[75%] rounded-t-3xl bg-gradient-to-b from-brand-light/20 to-brand/30"
-                      aria-hidden
+                  <div className="relative z-10 h-full overflow-hidden rounded-[1.75rem] border border-brand-100/50 bg-brand-50 shadow-lg shadow-brand/10">
+                    <Image
+                      src={HERO_IMAGE}
+                      alt="Professional woman standing with documents"
+                      fill
+                      priority
+                      className="object-cover object-[center_15%]"
+                      sizes="(max-width: 1024px) 90vw, 440px"
                     />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/40 via-transparent to-transparent" />
                   </div>
 
-                  <div className="absolute -left-3 top-[6%] z-20 hidden rounded-2xl border border-white bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
-                    <Briefcase className="size-7 text-blue-600" />
+                  <div className="absolute -left-3 top-[6%] z-20 hidden rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
+                    <Briefcase className="size-7 text-brand-light" />
                     <p className="mt-1.5 text-xs font-bold text-slate-900 md:text-sm">
                       10K+ Jobs Available
                     </p>
                   </div>
-                  <div className="absolute -right-3 top-[28%] z-20 hidden rounded-2xl border border-white bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
-                    <Building2 className="size-7 text-blue-600" />
+                  <div className="absolute -right-3 top-[28%] z-20 hidden rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
+                    <Building2 className="size-7 text-brand-light" />
                     <p className="mt-1.5 text-xs font-bold text-slate-900 md:text-sm">
                       500+ Top Companies
                     </p>
                   </div>
-                  <div className="absolute bottom-[30%] -right-30 z-20 hidden rounded-2xl border border-white bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
+                  <div className="absolute bottom-[30%] -right-3 z-20 hidden rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
                     <div className="flex -space-x-2">
                       {AVATARS.map((src, i) => (
                         <div
@@ -170,13 +191,16 @@ export function HomeView({
 
       {/* Categories */}
       <section id="categories" className="mx-auto max-w-6xl px-4 pb-12 pt-8 md:pb-14 md:pt-10">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">
-            Explore Top Categories
-          </h2>
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-light">Browse</p>
+            <h2 className="mt-1 text-2xl font-bold text-slate-900 md:text-3xl">
+              Explore Top Categories
+            </h2>
+          </div>
           <Link
             href="/jobs"
-            className="shrink-0 text-sm font-semibold text-blue-600 hover:underline"
+            className="shrink-0 text-sm font-semibold text-brand-light transition hover:text-brand"
           >
             View all categories →
           </Link>
@@ -188,9 +212,9 @@ export function HomeView({
           {displayCats.length < 8 && (
             <Link
               href="/jobs"
-              className="flex min-h-[150px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-4 text-center transition hover:border-blue-300 hover:bg-blue-50/30"
+              className="flex min-h-[150px] flex-col items-center justify-center rounded-2xl border border-dashed border-brand-200 bg-brand-50/40 p-4 text-center transition hover:border-brand-light hover:bg-brand-50"
             >
-              <Sparkles className="size-8 text-blue-500" />
+              <Sparkles className="size-8 text-brand-light" />
               <p className="mt-2 font-semibold text-slate-800">View All</p>
             </Link>
           )}
@@ -204,13 +228,16 @@ export function HomeView({
 
       {/* Featured Jobs */}
       <section className="overflow-hidden border-y border-slate-100 bg-slate-50/50 py-14">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4">
-          <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">
-            Featured Jobs
-          </h2>
+        <div className="mx-auto flex max-w-6xl items-end justify-between px-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-light">Hot picks</p>
+            <h2 className="mt-1 text-2xl font-bold text-slate-900 md:text-3xl">
+              Featured Jobs
+            </h2>
+          </div>
           <Link
             href="/jobs"
-            className="text-sm font-semibold text-blue-600 hover:underline"
+            className="text-sm font-semibold text-brand-light transition hover:text-brand"
           >
             View all jobs →
           </Link>
@@ -220,13 +247,16 @@ export function HomeView({
 
       {/* Companies */}
       <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">
-            Top Companies Hiring
-          </h2>
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-light">Hiring now</p>
+            <h2 className="mt-1 text-2xl font-bold text-slate-900 md:text-3xl">
+              Top Companies Hiring
+            </h2>
+          </div>
           <Link
             href="/companies"
-            className="text-sm font-semibold text-blue-600 hover:underline"
+            className="text-sm font-semibold text-brand-light transition hover:text-brand"
           >
             View all companies →
           </Link>
@@ -238,7 +268,7 @@ export function HomeView({
               <Link
                 key={c._id}
                 href={href}
-                className="flex h-16 min-w-[120px] flex-1 items-center justify-center rounded-xl border border-slate-100 bg-white px-6 text-sm font-bold text-slate-600 shadow-sm transition hover:border-blue-200 hover:shadow-md md:max-w-[140px]"
+                className="flex h-16 min-w-[120px] flex-1 items-center justify-center rounded-xl border border-slate-100 bg-white px-6 text-sm font-bold text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md md:max-w-[140px]"
               >
                 {c.name}
               </Link>

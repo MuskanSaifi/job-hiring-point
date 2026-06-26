@@ -17,7 +17,7 @@ export function StatsBar() {
               key={s.label}
               className="flex items-center gap-3 md:justify-center md:px-4"
             >
-              <div className="flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <div className="flex size-12 items-center justify-center rounded-xl bg-brand-50 text-brand-light">
                 <s.icon className="size-5" />
               </div>
               <div>
@@ -47,7 +47,7 @@ export function HeroQuickStats() {
           key={item.label}
           className="flex items-center gap-2.5 text-sm text-slate-600"
         >
-          <div className="flex size-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-brand-50 text-brand-light">
             <item.icon className="size-4" />
           </div>
           <span className="font-medium">{item.label}</span>

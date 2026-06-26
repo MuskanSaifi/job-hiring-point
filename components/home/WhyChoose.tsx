@@ -37,9 +37,9 @@ export function WhyChoose() {
           {ITEMS.map((item) => (
             <div
               key={item.title}
-              className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm transition hover:shadow-md"
+              className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm transition hover:-translate-y-1 hover:border-brand-200 hover:shadow-lg"
             >
-              <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-light">
                 <item.icon className="size-7" />
               </div>
               <h3 className="mt-4 font-bold text-slate-900">{item.title}</h3>

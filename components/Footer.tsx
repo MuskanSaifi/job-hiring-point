@@ -13,20 +13,24 @@ import { Logo } from "@/components/Logo";
 
 const FOOTER_LINKS = {
   quick: [
-    { label: "Find Jobs", href: "/apply" },
+    { label: "Browse Jobs", href: "/jobs" },
     { label: "Companies", href: "/companies" },
+    { label: "Internships", href: "/internships" },
+    { label: "Remote Jobs", href: "/remote-jobs" },
     { label: "Career Tips", href: "/career-tips" },
-    { label: "Resources", href: "/resources" },
     { label: "Salaries", href: "/salaries" },
   ],
   seeker: [
+    { label: "For Job Seekers", href: "/job-seekers" },
     { label: "Create Profile", href: "/register" },
+    { label: "Apply for a Job", href: "/apply" },
     { label: "My Applications", href: "/seeker/applications" },
     { label: "Saved Jobs", href: "/seeker/saved" },
     { label: "Job Alerts", href: "/seeker/alerts" },
-    { label: "Upload Resume", href: "/seeker/profile" },
   ],
   employer: [
+    { label: "For Employers", href: "/employers" },
+    { label: "Post Hiring Req.", href: "/hire" },
     { label: "Post a Job", href: "/employer/jobs/new" },
     { label: "Browse Candidates", href: "/employer/candidates" },
     { label: "Pricing", href: "/pricing" },
@@ -43,7 +47,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="mt-auto border-t border-brand-100 bg-gradient-to-b from-white via-brand-50/40 to-brand-50 text-slate-700">
+    <footer className="mt-auto border-t border-brand-100 bg-gradient-to-b from-white via-brand-50/30 to-brand-50/60 text-slate-700">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-1">
           <Logo variant="light" imageClassName="h-12 w-auto sm:h-14" />
@@ -51,7 +55,7 @@ export function Footer() {
             India&apos;s trusted job portal connecting talent with top
             employers. Find jobs, apply easily, grow your career.
           </p>
-          <div className="mt-5 flex gap-3">
+          <div className="mt-5 flex gap-2.5">
             {[FaFacebookF, FaXTwitter, FaLinkedinIn, FaInstagram].map(
               (Icon, i) => (
                 <a
@@ -59,7 +63,7 @@ export function Footer() {
                   href="https://linkedin.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex size-9 items-center justify-center rounded-lg border border-brand-100 bg-white text-brand shadow-sm transition hover:border-brand-light hover:bg-brand-light hover:text-white"
+                  className="flex size-10 items-center justify-center rounded-xl border border-brand-100 bg-white text-brand shadow-sm transition hover:-translate-y-0.5 hover:border-brand-light hover:bg-brand-light hover:text-white hover:shadow-md"
                   aria-label="Social"
                 >
                   <Icon className="size-4" />
@@ -70,7 +74,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="font-semibold text-slate-900">Quick Links</h4>
+          <h4 className="text-sm font-bold uppercase tracking-wide text-brand">Quick Links</h4>
           <ul className="mt-4 space-y-2.5 text-sm">
             {FOOTER_LINKS.quick.map((l) => (
               <li key={l.label}>
@@ -83,7 +87,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="font-semibold text-slate-900">For Job Seekers</h4>
+          <h4 className="text-sm font-bold uppercase tracking-wide text-brand">For Job Seekers</h4>
           <ul className="mt-4 space-y-2.5 text-sm">
             {FOOTER_LINKS.seeker.map((l) => (
               <li key={l.label}>
@@ -96,7 +100,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="font-semibold text-slate-900">For Employers</h4>
+          <h4 className="text-sm font-bold uppercase tracking-wide text-brand">For Employers</h4>
           <ul className="mt-4 space-y-2.5 text-sm">
             {FOOTER_LINKS.employer.map((l) => (
               <li key={l.label}>
@@ -109,7 +113,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="font-semibold text-slate-900">Subscribe to our newsletter</h4>
+          <h4 className="text-sm font-bold uppercase tracking-wide text-brand">Newsletter</h4>
           <p className="mt-2 text-sm text-slate-600">
             Get weekly job alerts and career tips.
           </p>
@@ -127,7 +131,7 @@ export function Footer() {
             </div>
             <button
               type="submit"
-              className="shrink-0 rounded-xl bg-brand-light px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand"
+              className="shrink-0 rounded-xl bg-brand-light px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand hover:shadow-md"
             >
               Subscribe
             </button>
@@ -138,21 +142,36 @@ export function Footer() {
       <div className="border-t border-brand-100 bg-brand text-slate-200">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs md:flex-row">
           <p>© {new Date().getFullYear()} Job Hiring Point. All rights reserved.</p>
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             <Link href="/privacy" className="hover:text-white">
-              Privacy Policy
+              Privacy
             </Link>
             <Link href="/terms" className="hover:text-white">
-              Terms & Conditions
+              Terms
+            </Link>
+            <Link href="/cookies" className="hover:text-white">
+              Cookies
+            </Link>
+            <Link href="/refund-policy" className="hover:text-white">
+              Refunds
+            </Link>
+            <Link href="/security" className="hover:text-white">
+              Security
+            </Link>
+            <Link href="/grievance" className="hover:text-white">
+              Grievance
+            </Link>
+            <Link href="/careers" className="hover:text-white">
+              Careers
             </Link>
             <Link href="/contact" className="hover:text-white">
-              Contact Us
+              Contact
             </Link>
             <Link href="/help" className="hover:text-white">
-              Help Center
+              Help
             </Link>
-            <Link href="/about" className="hover:text-white">
-              About
+            <Link href="/site-map" className="hover:text-white">
+              Sitemap
             </Link>
           </div>
         </div>

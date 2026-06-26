@@ -27,7 +27,7 @@ export function CategoryTile({
   return (
     <Link
       href={`/jobs?category=${encodeURIComponent(slug)}`}
-      className="group relative flex min-h-[150px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 text-center shadow-sm transition hover:border-brand-200 hover:shadow-md"
+      className="group relative flex min-h-[150px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg"
     >
       {showImage ? (
         <div className="absolute inset-0 z-0">
