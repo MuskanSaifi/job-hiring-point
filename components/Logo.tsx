@@ -3,14 +3,14 @@ import Link from "next/link";
 
 const LOGO = {
   default: {
-    src: "/assets/logo-header.png",
-    width: 682,
-    height: 528,
+    src: "/assets/logo.png",
+    width: 520,
+    height: 189,
   },
   light: {
-    src: "/assets/logo-header-light.png",
-    width: 682,
-    height: 528,
+    src: "/assets/footerlogo.png",
+    width: 520,
+    height: 187,
   },
 } as const;
 
@@ -25,7 +25,7 @@ type LogoProps = {
 export function Logo({
   href = "/",
   className = "",
-  imageClassName = "h-12 w-auto sm:h-14",
+  imageClassName = "h-11 w-auto sm:h-12",
   priority = false,
   variant = "default",
 }: LogoProps) {
@@ -34,7 +34,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      className={`inline-flex shrink-0 items-center p-0 leading-none ${className}`}
+      className={`inline-flex shrink-0 items-center leading-none ${className}`}
     >
       <Image
         src={logo.src}
@@ -43,7 +43,8 @@ export function Logo({
         height={logo.height}
         unoptimized
         priority={priority}
-        className={`block h-auto max-h-full w-auto object-contain object-left ${imageClassName}`}
+        loading={priority ? undefined : "lazy"}
+        className={`block h-auto w-auto object-contain object-left ${imageClassName}`}
       />
     </Link>
   );

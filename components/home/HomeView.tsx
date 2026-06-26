@@ -7,6 +7,7 @@ import { WhyChoose } from "./WhyChoose";
 import { Testimonials } from "./Testimonials";
 import { MobileAppPromo } from "./MobileAppPromo";
 import { RecentActivity } from "./RecentActivity";
+import { CategoryTile } from "./CategoryTile";
 import { Briefcase, Building2, Sparkles } from "lucide-react";
 
 export type HomeCategory = {
@@ -32,7 +33,14 @@ export type HomeJob = {
   companyId?: { name?: string } | null;
 };
 
-const COMPANIES = [
+export type HomeCompany = {
+  _id: string;
+  name: string;
+  jobCount: number;
+  logoUrl?: string;
+};
+
+const COMPANIES_FALLBACK = [
   "Google",
   "Microsoft",
   "Amazon",
@@ -51,23 +59,29 @@ const AVATARS = [
 export function HomeView({
   categories,
   popularJobs,
+  companies = [],
 }: {
   categories: HomeCategory[];
   popularJobs: HomeJob[];
+  companies?: HomeCompany[];
 }) {
   const displayCats = categories.slice(0, 8);
+  const displayCompanies =
+    companies.length > 0
+      ? companies.slice(0, 7)
+      : COMPANIES_FALLBACK.map((name) => ({ _id: name, name, jobCount: 0 }));
 
   return (
-    <div className="bg-white text-slate-900">
+    <div className="overflow-x-hidden bg-white text-slate-900">
       {/* Hero + overlapping search */}
-      <div className="relative pb-6 md:pb-8">
-        <section className="relative">
+      <div className="relative overflow-hidden pb-6 md:pb-8">
+        <section className="relative overflow-hidden">
           <div
             className="pointer-events-none absolute right-0 top-0 h-[420px] w-[55%] opacity-[0.35] [background-image:radial-gradient(#94a3b8_1.2px,transparent_1.2px)] [background-size:22px_22px]"
             aria-hidden
           />
           <div
-            className="pointer-events-none absolute -right-24 top-16 h-[480px] w-[480px] rounded-full bg-sky-100/70"
+            className="pointer-events-none absolute -right-8 top-16 hidden h-[420px] w-[420px] rounded-full bg-sky-100/70 md:block lg:-right-16 lg:h-[480px] lg:w-[480px]"
             aria-hidden
           />
           <div
@@ -91,19 +105,15 @@ export function HomeView({
               </div>
 
               <div className="relative z-10 order-3 mx-auto w-full max-w-[440px] lg:order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:mx-0 lg:justify-self-end">
-                <div className="relative aspect-[4/5] w-full">
+                <div className="relative aspect-[4/5] w-full max-w-full">
                   <div
-                    className="absolute bottom-2 left-1/2 aspect-square w-[112%] -translate-x-1/2 rounded-full bg-sky-200/50"
+                    className="absolute bottom-2 left-1/2 aspect-square w-full max-w-[100%] -translate-x-1/2 rounded-full bg-sky-200/50"
                     aria-hidden
                   />
-                  <div className="relative z-10 h-full overflow-hidden rounded-[1.75rem] ">
-                    <Image
-                      src="/assets/hero-img.png"
-                      alt="Professional with laptop"
-                      fill
-                      className="object-cover object-top"
-                      sizes="(max-width: 1024px) 100vw, 440px"
-                      priority
+                  <div className="relative z-10 flex h-full items-end justify-center overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-brand-100 via-sky-100 to-brand-50">
+                    <div
+                      className="mb-0 h-[85%] w-[75%] rounded-t-3xl bg-gradient-to-b from-brand-light/20 to-brand/30"
+                      aria-hidden
                     />
                   </div>
 
@@ -145,7 +155,7 @@ export function HomeView({
 
               {/* Badges ke neeche + image par overlap */}
               <div className="relative z-40 order-2 mt-4 sm:mt-2 md:mt-0 lg:order-3 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:mt-12 xl:mt-14">
-                <div className="w-full max-w-5xl lg:mr-auto lg:-translate-x-6 xl:-translate-x-8">
+                <div className="w-full max-w-5xl">
                   <HeroSearch />
                 </div>
               </div>
@@ -173,50 +183,7 @@ export function HomeView({
         </div>
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {displayCats.map((cat) => (
-            <Link
-              key={cat._id}
-              href={`/jobs?category=${encodeURIComponent(cat.slug)}`}
-              className="group relative flex min-h-[150px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 text-center shadow-sm transition hover:border-brand-200 hover:shadow-md"
-            >
-              {cat.image ? (
-                <>
-                  <Image
-                    src={cat.image}
-                    alt=""
-                    fill
-                    className="z-0 object-cover opacity-0 transition duration-300 group-hover:opacity-100"
-                    sizes="200px"
-                  />
-                  <div className="absolute inset-0 z-[1] bg-slate-900/50 opacity-0 transition group-hover:opacity-100" />
-                </>
-              ) : null}
-              <div className="relative z-10 flex flex-col items-center gap-2">
-                <div
-                  className={`flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-light transition group-hover:ring-2 group-hover:ring-brand-light/30 ${cat.image ? "group-hover:bg-white/95" : "group-hover:bg-brand-100"}`}
-                >
-                  {cat.icon ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={cat.icon}
-                      alt=""
-                      className="size-9 object-contain"
-                    />
-                  ) : (
-                    <Briefcase className="size-7" />
-                  )}
-                </div>
-                <p
-                  className={`font-bold text-slate-900 ${cat.image ? "group-hover:text-white" : "group-hover:text-brand"}`}
-                >
-                  {cat.name}
-                </p>
-                <p
-                  className={`text-xs text-slate-500 ${cat.image ? "group-hover:text-white/90" : "group-hover:text-brand-light"}`}
-                >
-                  {cat.jobCount.toLocaleString()} Jobs
-                </p>
-              </div>
-            </Link>
+            <CategoryTile key={cat._id} {...cat} />
           ))}
           {displayCats.length < 8 && (
             <Link
@@ -236,7 +203,7 @@ export function HomeView({
       </section>
 
       {/* Featured Jobs */}
-      <section className="border-y border-slate-100 bg-slate-50/50 py-14">
+      <section className="overflow-hidden border-y border-slate-100 bg-slate-50/50 py-14">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4">
           <h2 className="text-2xl font-bold text-slate-900 md:text-3xl">
             Featured Jobs
@@ -258,21 +225,25 @@ export function HomeView({
             Top Companies Hiring
           </h2>
           <Link
-            href="/jobs"
+            href="/companies"
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
             View all companies →
           </Link>
         </div>
         <div className="mt-8 flex flex-wrap justify-center gap-4 md:justify-between">
-          {COMPANIES.map((name) => (
-            <div
-              key={name}
-              className="flex h-16 min-w-[120px] flex-1 items-center justify-center rounded-xl border border-slate-100 bg-white px-6 text-sm font-bold text-slate-600 shadow-sm transition hover:border-blue-200 hover:shadow-md md:max-w-[140px]"
-            >
-              {name}
-            </div>
-          ))}
+          {displayCompanies.map((c) => {
+            const href = c._id.length > 10 ? `/companies/${c._id}` : "/companies";
+            return (
+              <Link
+                key={c._id}
+                href={href}
+                className="flex h-16 min-w-[120px] flex-1 items-center justify-center rounded-xl border border-slate-100 bg-white px-6 text-sm font-bold text-slate-600 shadow-sm transition hover:border-blue-200 hover:shadow-md md:max-w-[140px]"
+              >
+                {c.name}
+              </Link>
+            );
+          })}
         </div>
       </section>
 

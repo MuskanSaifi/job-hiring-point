@@ -42,7 +42,12 @@ export default async function JobDetailPage({ params }: Props) {
     notFound();
   }
 
-  const company = job.companyId as { name?: string; description?: string } | null;
+  const company = job.companyId as {
+    _id?: { toString(): string };
+    name?: string;
+    description?: string;
+  } | null;
+  const companyId = company?._id ? String(company._id) : null;
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-10">
@@ -51,7 +56,14 @@ export default async function JobDetailPage({ params }: Props) {
       </p>
       <h1 className="mt-4 text-3xl font-bold">{job.title}</h1>
       <p className="mt-2 text-slate-600 dark:text-slate-300">
-        {company?.name} · {job.location}
+        {companyId && company?.name ? (
+          <Link href={`/companies/${companyId}`} className="text-brand-light hover:underline">
+            {company.name}
+          </Link>
+        ) : (
+          company?.name
+        )}{" "}
+        · {job.location}
       </p>
       <p className="mt-2 text-lg font-semibold text-slate-800 dark:text-slate-100">
         ₹{job.salaryMin.toLocaleString()} – ₹{job.salaryMax.toLocaleString()} ·

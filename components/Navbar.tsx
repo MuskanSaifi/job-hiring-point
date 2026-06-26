@@ -37,21 +37,21 @@ export function Navbar() {
         <Logo priority />
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex">
-          <Link href="/jobs" className="transition hover:text-blue-600">
+          <Link href="/apply" className="transition hover:text-blue-600">
             Find Jobs
           </Link>
-          <Link href="/jobs" className="transition hover:text-blue-600">
-            Companies
+          <Link href="/hire" className="transition hover:text-blue-600">
+            Find Companies
           </Link>
-          <span className="cursor-default text-slate-400" title="Coming soon">
+          <Link href="/career-tips" className="transition hover:text-blue-600">
             Career Tips
-          </span>
-          <span className="cursor-default text-slate-400" title="Coming soon">
+          </Link>
+          <Link href="/resources" className="transition hover:text-blue-600">
             Resources
-          </span>
-          <span className="cursor-default text-slate-400" title="Coming soon">
+          </Link>
+          <Link href="/salaries" className="transition hover:text-blue-600">
             Salaries
-          </span>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -82,7 +82,7 @@ export function Navbar() {
                   Post a job
                 </Link>
                 <Link
-                  href="/employer/subscription"
+                  href="/pricing"
                   className="block px-4 py-2.5 text-sm hover:bg-slate-50"
                   onClick={() => setEmployerOpen(false)}
                 >

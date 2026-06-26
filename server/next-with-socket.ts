@@ -29,6 +29,16 @@ void app.prepare().then(() => {
   });
   attachSocketIO(io);
 
+  httpServer.on("error", (err: NodeJS.ErrnoException) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(
+        `\nPort ${port} is in use. Stop the other dev server (Ctrl+C) or run npm run dev again — predev clears the port automatically.\n`
+      );
+      process.exit(1);
+    }
+    throw err;
+  });
+
   httpServer.listen(port, () => {
     console.log(`> Ready on http://localhost:${port} (Next + Socket.io)`);
   });

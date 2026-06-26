@@ -12,3 +12,5 @@ import "./Payment";
 import "./Notification";
 import "./ChatMessage";
 import "./SavedJob";
+import "./JobAlert";
+import "./Lead";

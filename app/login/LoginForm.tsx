@@ -5,15 +5,47 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { Field, PrimaryButton, TextInput } from "@/components/ui/fields";
+
+const ROLES = [
+  {
+    id: "seeker",
+    param: "seeker",
+    label: "Job Seeker",
+    demoEmail: "seeker@demo.jobhiringpoint.com",
+  },
+  {
+    id: "employer",
+    param: "employer",
+    label: "Employer",
+    demoEmail: "employer@demo.jobhiringpoint.com",
+  },
+  {
+    id: "admin",
+    param: "admin",
+    label: "Admin",
+    demoEmail: "admin@demo.jobhiringpoint.com",
+  },
+] as const;
 
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const roleHint = params.get("role");
+  const roleHint = params.get("role") || "seeker";
   const setUser = useAuthStore((s) => s.setUser);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const activeRole =
+    ROLES.find((r) => r.param === roleHint) ?? ROLES[0];
+
+  function selectRole(param: string) {
+    const role = ROLES.find((r) => r.param === param);
+    if (role) setEmail(role.demoEmail);
+    router.replace(`/login?role=${param}`);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,70 +74,76 @@ export function LoginForm() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-16">
-      <div>
-        <h1 className="text-2xl font-bold">Sign in</h1>
-        {roleHint && (
-          <p className="mt-1 text-sm text-slate-500">
-            After login you will access the{" "}
-            <span className="font-medium">{roleHint}</span> area.
-          </p>
-        )}
-        {roleHint === "admin" && (
-          <p className="mt-2 text-sm text-slate-600">
-            Use your admin email and password. Demo seed account:{" "}
-            <span className="font-mono text-xs">admin@example.com</span> /{" "}
-            <span className="font-mono text-xs">Demo@12345</span> (if you ran{" "}
-            <code className="rounded bg-slate-100 px-1">npm run seed</code>).
-          </p>
-        )}
+    <AuthShell
+      title="Sign in"
+      subtitle={`Login as ${activeRole.label} to access your dashboard.`}
+      footer={
+        <>
+          No account?{" "}
+          <Link href="/register" className="font-semibold text-brand-light hover:underline">
+            Register
+          </Link>
+          {" · "}
+          <Link href="/setup-admin" className="hover:text-brand-light hover:underline">
+            Admin setup
+          </Link>
+        </>
+      }
+    >
+      <div className="mb-5 grid grid-cols-3 gap-2 rounded-xl bg-slate-100 p-1">
+        {ROLES.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            onClick={() => selectRole(r.param)}
+            className={`rounded-lg px-2 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeRole.param === r.param
+                ? "bg-white text-brand shadow-sm"
+                : "text-slate-500 hover:text-slate-700"
+            }`}
+          >
+            {r.label}
+          </button>
+        ))}
       </div>
-      <form
-        onSubmit={onSubmit}
-        className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-      >
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Email</span>
-          <input
+
+      <form onSubmit={onSubmit} className="space-y-4">
+        <Field label="Email" required>
+          <TextInput
             type="email"
             required
+            autoComplete="email"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Password</span>
-          <input
+        </Field>
+
+        <Field label="Password" required>
+          <TextInput
             type="password"
             required
+            autoComplete="current-password"
+            placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
           />
-        </label>
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-lg bg-brand-light py-2 font-semibold text-white hover:bg-brand disabled:opacity-50"
-        >
+        </Field>
+
+        <PrimaryButton type="submit" disabled={loading}>
           {loading ? "Signing in…" : "Sign in"}
-        </button>
+        </PrimaryButton>
       </form>
-      <p className="text-center text-sm text-slate-500">
-        No account?{" "}
-        <Link href="/register" className="text-brand-light hover:underline">
-          Register
-        </Link>
-        {" · "}
-        <Link href="/login?role=admin" className="text-blue-600 hover:underline">
-          Admin login
-        </Link>
-        {" · "}
-        <Link href="/setup-admin" className="text-slate-500 hover:underline">
-          First-time admin setup
-        </Link>
-      </p>
-    </div>
+
+      <div className="mt-5 rounded-xl border border-brand-100 bg-brand-50/60 px-4 py-3 text-xs text-slate-600">
+        <p className="font-semibold text-brand">Demo login</p>
+        <p className="mt-1">
+          Email: <span className="font-mono">{activeRole.demoEmail}</span>
+        </p>
+        <p>
+          Password: <span className="font-mono">Demo@12345</span>
+        </p>
+      </div>
+    </AuthShell>
   );
 }

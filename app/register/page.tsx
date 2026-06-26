@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { Field, PrimaryButton, TextInput, fieldLabelClass } from "@/components/ui/fields";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -40,79 +42,81 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-16">
-      <h1 className="text-2xl font-bold">Create account</h1>
-      <form
-        onSubmit={onSubmit}
-        className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-      >
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Full name</span>
-          <input
+    <AuthShell
+      title="Create account"
+      subtitle="Join as a job seeker or employer and start in minutes."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link href="/login" className="font-semibold text-brand-light hover:underline">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} className="space-y-4">
+        <Field label="Full name" required>
+          <TextInput
             required
+            autoComplete="name"
+            placeholder="Your full name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Email</span>
-          <input
+        </Field>
+
+        <Field label="Email" required>
+          <TextInput
             type="email"
             required
+            autoComplete="email"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Password</span>
-          <input
+        </Field>
+
+        <Field label="Password" required hint="Minimum 8 characters">
+          <TextInput
             type="password"
             required
             minLength={8}
+            autoComplete="new-password"
+            placeholder="Create a strong password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
           />
-        </label>
-        <fieldset className="text-sm">
-          <legend className="font-medium">I am a</legend>
-          <div className="mt-2 flex gap-4">
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="role"
-                checked={role === "job_seeker"}
-                onChange={() => setRole("job_seeker")}
-              />
-              Job seeker
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="role"
-                checked={role === "employer"}
-                onChange={() => setRole("employer")}
-              />
-              Employer
-            </label>
+        </Field>
+
+        <div>
+          <p className={fieldLabelClass}>I am a</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {(
+              [
+                ["job_seeker", "Job seeker"],
+                ["employer", "Employer"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setRole(value)}
+                className={`rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                  role === value
+                    ? "border-brand-light bg-brand-50 text-brand"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-brand-200"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-        </fieldset>
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-lg bg-indigo-600 py-2 font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-        >
-          {loading ? "Creating…" : "Register"}
-        </button>
+        </div>
+
+        <PrimaryButton type="submit" disabled={loading}>
+          {loading ? "Creating…" : "Create account"}
+        </PrimaryButton>
       </form>
-      <p className="text-center text-sm text-slate-500">
-        Already have an account?{" "}
-        <Link href="/login" className="text-indigo-600 hover:underline">
-          Sign in
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }

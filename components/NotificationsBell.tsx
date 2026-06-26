@@ -129,17 +129,11 @@ export function NotificationsBell() {
             )}
           </ul>
           <Link
-            href={
-              user.role === "employer"
-                ? "/employer/dashboard"
-                : user.role === "admin"
-                  ? "/admin"
-                  : "/seeker/dashboard"
-            }
+            href="/notifications"
             className="block px-3 py-2 text-center text-xs text-indigo-600 hover:underline"
             onClick={() => setOpen(false)}
           >
-            Go to dashboard
+            View all notifications
           </Link>
         </div>
       )}

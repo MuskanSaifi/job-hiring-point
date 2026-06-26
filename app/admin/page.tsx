@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Briefcase, FileText, Users, UserCheck } from "lucide-react";
+import { PageHeader, Panel, StatCard } from "@/components/dashboard/DashboardUI";
 
 type Analytics = {
   totalUsers: number;
@@ -8,6 +10,12 @@ type Analytics = {
   publishedJobs: number;
   totalApplications: number;
   usersByRole: Record<string, number>;
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  job_seeker: "Job seekers",
+  employer: "Employers",
+  admin: "Admins",
 };
 
 export default function AdminHomePage() {
@@ -22,36 +30,47 @@ export default function AdminHomePage() {
   }, []);
 
   if (!data) {
-    return <p className="text-slate-500">Loading analytics…</p>;
+    return (
+      <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
+        <p className="text-sm text-slate-500">Loading analytics…</p>
+      </div>
+    );
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Admin overview</h1>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {(
-          [
-            ["Users", data.totalUsers],
-            ["Jobs", data.totalJobs],
-            ["Published jobs", data.publishedJobs],
-            ["Applications", data.totalApplications],
-          ] as const
-        ).map(([label, val]) => (
-          <div
-            key={String(label)}
-            className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
-          >
-            <p className="text-sm text-slate-500">{label}</p>
-            <p className="mt-2 text-2xl font-bold">{val}</p>
-          </div>
-        ))}
+    <div className="space-y-8">
+      <PageHeader
+        title="Admin Dashboard"
+        description="Platform overview — users, jobs, and applications at a glance."
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Total users" value={data.totalUsers} icon={Users} tone="brand" />
+        <StatCard label="Total jobs" value={data.totalJobs} icon={Briefcase} tone="violet" />
+        <StatCard label="Published jobs" value={data.publishedJobs} icon={FileText} tone="green" />
+        <StatCard
+          label="Applications"
+          value={data.totalApplications}
+          icon={UserCheck}
+          tone="amber"
+        />
       </div>
-      <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="font-semibold">Users by role</h2>
-        <pre className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          {JSON.stringify(data.usersByRole, null, 2)}
-        </pre>
-      </div>
+
+      <Panel title="Users by role">
+        <div className="grid gap-3 sm:grid-cols-3">
+          {Object.entries(data.usersByRole).map(([role, count]) => (
+            <div
+              key={role}
+              className="rounded-xl border border-slate-100 bg-slate-50/80 px-4 py-4 text-center"
+            >
+              <p className="text-2xl font-bold text-slate-900">{count}</p>
+              <p className="mt-1 text-sm text-slate-500">
+                {ROLE_LABELS[role] ?? role}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Panel>
     </div>
   );
 }

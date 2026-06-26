@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { Field, PrimaryButton, TextInput } from "@/components/ui/fields";
 
 export function AdminSetupForm() {
   const router = useRouter();
@@ -39,73 +41,67 @@ export function AdminSetupForm() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-16">
-      <div>
-        <h1 className="text-2xl font-bold">Create first admin</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          One-time setup. Requires <code className="rounded bg-slate-100 px-1">ADMIN_SETUP_SECRET</code> from your{" "}
-          <code className="rounded bg-slate-100 px-1">.env</code> file.
-        </p>
-      </div>
-      <form
-        onSubmit={onSubmit}
-        className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-      >
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Full name</span>
-          <input
+    <AuthShell
+      title="Create first admin"
+      subtitle="One-time setup. You need ADMIN_SETUP_SECRET from your .env file."
+      footer={
+        <>
+          Already have an admin?{" "}
+          <Link href="/login?role=admin" className="font-semibold text-brand-light hover:underline">
+            Admin login
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} className="space-y-4">
+        <Field label="Full name" required>
+          <TextInput
             required
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2"
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Email</span>
-          <input
+        </Field>
+
+        <Field label="Email" required>
+          <TextInput
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2"
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Password</span>
-          <input
+        </Field>
+
+        <Field label="Password" required hint="Minimum 8 characters">
+          <TextInput
             type="password"
             required
             minLength={8}
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2"
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Setup secret</span>
-          <input
+        </Field>
+
+        <Field
+          label="Setup secret"
+          required
+          hint="Must match ADMIN_SETUP_SECRET in your .env file"
+        >
+          <TextInput
             type="password"
             required
             value={setupSecret}
             onChange={(e) => setSetupSecret(e.target.value)}
-            placeholder="Same as ADMIN_SETUP_SECRET in .env"
-            className="rounded-lg border border-slate-300 px-3 py-2"
+            placeholder="Enter setup secret"
           />
-        </label>
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-lg bg-brand-light py-2 font-semibold text-white hover:bg-brand disabled:opacity-50"
-        >
+        </Field>
+
+        <PrimaryButton type="submit" disabled={loading}>
           {loading ? "Creating…" : "Create admin"}
-        </button>
+        </PrimaryButton>
       </form>
-      <p className="text-center text-sm text-slate-500">
-        Already have an admin?{" "}
-        <Link href="/login?role=admin" className="text-blue-600 hover:underline">
-          Admin login
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   );
 }

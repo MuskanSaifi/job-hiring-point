@@ -6,6 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "predev": "node scripts/prepare-dev.mjs",
     "dev": "tsx server/next-with-socket.ts",
     "dev:next-only": "next dev",
     "build": "next build",
@@ -62,6 +63,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "sharp": "^0.35.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

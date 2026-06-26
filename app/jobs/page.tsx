@@ -32,6 +32,8 @@ const EMPTY_FILTERS: JobFilters = {
   category: "",
 };
 
+const PAGE_SIZE = 12;
+
 function readFiltersFromUrl(): JobFilters {
   if (typeof window === "undefined") return EMPTY_FILTERS;
   const sp = new URLSearchParams(window.location.search);
@@ -53,10 +55,13 @@ export default function JobsPage() {
   const [sort, setSort] = useState<"relevance" | "salary" | "date">(
     "relevance"
   );
+  const [page, setPage] = useState(1);
   const [mobileFilters, setMobileFilters] = useState(false);
 
   useEffect(() => {
     setFilters(readFiltersFromUrl());
+    const sp = new URLSearchParams(window.location.search);
+    setPage(Math.max(1, Number(sp.get("page")) || 1));
   }, []);
 
   useEffect(() => {
@@ -83,6 +88,23 @@ export default function JobsPage() {
     if (filters.experience && filters.experience !== "0")
       sp.set("experience", filters.experience);
     if (filters.category) sp.set("category", filters.category);
+    if (page > 1) sp.set("page", String(page));
+    const qs = sp.toString();
+    const next = qs ? `?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", next);
+  }, [filters, page]);
+
+  useEffect(() => {
+    const sp = new URLSearchParams();
+    if (filters.q) sp.set("q", filters.q);
+    if (filters.location) sp.set("location", filters.location);
+    if (filters.salaryMin) sp.set("salaryMin", filters.salaryMin);
+    if (filters.salaryMax) sp.set("salaryMax", filters.salaryMax);
+    if (filters.experience && filters.experience !== "0")
+      sp.set("experience", filters.experience);
+    if (filters.category) sp.set("category", filters.category);
+    sp.set("page", String(page));
+    sp.set("limit", String(PAGE_SIZE));
 
     let cancelled = false;
     (async () => {
@@ -96,7 +118,7 @@ export default function JobsPage() {
     return () => {
       cancelled = true;
     };
-  }, [filters]);
+  }, [filters, page]);
 
   const sortedJobs = useMemo(() => {
     const list = [...jobs];
@@ -113,8 +135,13 @@ export default function JobsPage() {
   }, [jobs, sort]);
 
   function patchFilters(patch: Partial<JobFilters>) {
+    setPage(1);
     setFilters((f) => ({ ...f, ...patch }));
   }
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * PAGE_SIZE, total);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -144,24 +171,23 @@ export default function JobsPage() {
               filters={filters}
               categories={categories}
               onChange={patchFilters}
-              onClear={() => setFilters(EMPTY_FILTERS)}
+              onClear={() => {
+                setPage(1);
+                setFilters(EMPTY_FILTERS);
+              }}
             />
           </div>
 
           <div className="min-w-0">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
               <p className="text-sm text-slate-600">
-                {sortedJobs.length > 0 ? (
+                {total > 0 ? (
                   <>
-                    <span className="font-semibold text-slate-800">1</span>
+                    <span className="font-semibold text-slate-800">{rangeStart}</span>
                     {" – "}
-                    <span className="font-semibold text-slate-800">
-                      {sortedJobs.length}
-                    </span>
+                    <span className="font-semibold text-slate-800">{rangeEnd}</span>
                     {" of "}
-                    <span className="font-semibold text-slate-800">
-                      {total}
-                    </span>
+                    <span className="font-semibold text-slate-800">{total}</span>
                     {" Jobs"}
                   </>
                 ) : (
@@ -195,13 +221,40 @@ export default function JobsPage() {
                 <p className="text-slate-500">No jobs match your filters.</p>
                 <button
                   type="button"
-                  onClick={() => setFilters(EMPTY_FILTERS)}
+                  onClick={() => {
+                    setPage(1);
+                    setFilters(EMPTY_FILTERS);
+                  }}
                   className="mt-3 text-sm font-semibold text-blue-600 hover:underline"
                 >
                   Clear all filters
                 </button>
               </div>
             )}
+
+            {totalPages > 1 ? (
+              <div className="mt-6 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <span className="text-sm text-slate-600">
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
