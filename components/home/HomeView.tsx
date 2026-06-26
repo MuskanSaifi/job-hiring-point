@@ -60,7 +60,7 @@ export function HomeView({
   return (
     <div className="bg-white text-slate-900">
       {/* Hero + overlapping search */}
-      <div className="relative bg-brand-50 pb-6 md:pb-8">
+      <div className="relative pb-6 md:pb-8">
         <section className="relative">
           <div
             className="pointer-events-none absolute right-0 top-0 h-[420px] w-[55%] opacity-[0.35] [background-image:radial-gradient(#94a3b8_1.2px,transparent_1.2px)] [background-size:22px_22px]"
