@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { renameSync } from "node:fs";
 
 const assets = join(dirname(fileURLToPath(import.meta.url)), "../public/assets");
 
@@ -16,9 +17,11 @@ function removeBlackBackground(data) {
   return data;
 }
 
-async function trimLogo(input, output, maxWidth) {
+async function trimLogo(inputName, maxWidth) {
+  const input = join(assets, inputName);
+  const tmp = join(assets, `${inputName}.tmp`);
   const { data, info } = await sharp(input)
-    .trim()
+    .trim({ threshold: 10 })
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -36,13 +39,15 @@ async function trimLogo(input, output, maxWidth) {
   })
     .resize(outW, outH, { fit: "inside", withoutEnlargement: true })
     .png({ compressionLevel: 9, palette: false })
-    .toFile(output);
-  console.log(`${output}: ${outW}x${outH} (transparent)`);
+    .toFile(tmp);
+
+  renameSync(tmp, input);
+  console.log(`${inputName}: ${outW}x${outH} (trimmed)`);
 }
 
 async function trimFavicon(input, output, size) {
   const { data, info } = await sharp(input)
-    .trim()
+    .trim({ threshold: 10 })
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -62,14 +67,10 @@ async function trimFavicon(input, output, size) {
   console.log(`${output}: ${size}x${size}`);
 }
 
-await trimLogo(join(assets, "logo-original.png"), join(assets, "logo.png"), 520);
-await trimLogo(
-  join(assets, "footerlogo-original.png"),
-  join(assets, "footerlogo.png"),
-  520
-);
+await trimLogo("logo.png", 520);
+await trimLogo("footerlogo.png", 520);
 
-const faviconSrc = join(assets, "favicon-original.png");
+const faviconSrc = join(assets, "logo.png");
 await trimFavicon(faviconSrc, join(assets, "favicon-32.png"), 32);
 await trimFavicon(faviconSrc, join(assets, "favicon-48.png"), 48);
 await trimFavicon(faviconSrc, join(assets, "favicon.png"), 48);

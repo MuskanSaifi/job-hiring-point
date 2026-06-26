@@ -5,7 +5,7 @@ const LOGO = {
   default: {
     src: "/assets/logo.png",
     width: 520,
-    height: 189,
+    height: 105,
   },
   light: {
     src: "/assets/footerlogo.png",
