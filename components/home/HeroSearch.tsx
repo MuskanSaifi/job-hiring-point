@@ -13,12 +13,12 @@ export function HeroSearch() {
     <div className="w-full">
       <div className="overflow-hidden rounded-2xl border border-slate-100/90 bg-white shadow-[0_12px_48px_-12px_rgba(0,59,73,0.15)] md:rounded-3xl">
         {/* Segmented tabs */}
-        <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-3 md:px-6">
-          <div className="inline-flex rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
+        <div className="border-b border-slate-100 bg-slate-50/60 px-3 py-3 sm:px-4 md:px-6">
+          <div className="flex w-full rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100 sm:inline-flex sm:w-auto">
             <button
               type="button"
               onClick={() => setTab("jobs")}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+              className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:flex-none sm:px-4 sm:text-sm ${
                 tab === "jobs"
                   ? "bg-brand-light text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
@@ -29,7 +29,7 @@ export function HeroSearch() {
             <button
               type="button"
               onClick={() => setTab("companies")}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+              className={`flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:flex-none sm:px-4 sm:text-sm ${
                 tab === "companies"
                   ? "bg-brand-light text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
@@ -66,7 +66,7 @@ export function HeroSearch() {
               </Link>
             </div>
 
-            {/* Employer card */}
+            {/* Recruiter card */}
             <div
               className={`group flex flex-col rounded-2xl border p-5 transition-all duration-300 sm:p-6 ${
                 tab === "companies"

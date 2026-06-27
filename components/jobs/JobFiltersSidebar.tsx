@@ -12,6 +12,8 @@ export type JobFilters = {
   salaryMax: string;
   experience: string;
   category: string;
+  skills: string;
+  jobType: string;
 };
 
 const LOCATIONS = [
@@ -25,7 +27,7 @@ const LOCATIONS = [
   "Remote",
 ];
 
-type SectionKey = "keywords" | "location" | "category" | "experience" | "salary";
+type SectionKey = "keywords" | "location" | "category" | "experience" | "salary" | "jobType" | "skills";
 
 function countApplied(filters: JobFilters) {
   return [
@@ -35,8 +37,18 @@ function countApplied(filters: JobFilters) {
     filters.salaryMin,
     filters.salaryMax,
     filters.experience,
+    filters.skills,
+    filters.jobType,
   ].filter(Boolean).length;
 }
+
+const JOB_TYPES = [
+  { value: "full_time", label: "Full time" },
+  { value: "part_time", label: "Part time" },
+  { value: "contract", label: "Contract" },
+  { value: "internship", label: "Internship" },
+  { value: "remote", label: "Remote" },
+];
 
 function FilterSection({
   title,
@@ -87,6 +99,8 @@ export function JobFiltersSidebar({
     category: true,
     experience: true,
     salary: false,
+    jobType: true,
+    skills: false,
   });
   const [showAllCats, setShowAllCats] = useState(false);
 
@@ -201,6 +215,48 @@ export function JobFiltersSidebar({
               {showAllCats ? "View less" : "View more"}
             </button>
           )}
+        </FilterSection>
+
+        <FilterSection
+          title="Job type"
+          open={open.jobType}
+          onToggle={() => toggle("jobType")}
+        >
+          <div className="flex flex-col gap-2">
+            {JOB_TYPES.map((t) => (
+              <label
+                key={t.value}
+                className="flex cursor-pointer items-center gap-2 text-sm text-slate-600"
+              >
+                <input
+                  type="radio"
+                  name="jobType"
+                  checked={filters.jobType === t.value}
+                  onChange={() =>
+                    onChange({
+                      jobType: filters.jobType === t.value ? "" : t.value,
+                    })
+                  }
+                  className="size-4 border-slate-300 text-blue-600 focus:ring-blue-500"
+                />
+                {t.label}
+              </label>
+            ))}
+          </div>
+        </FilterSection>
+
+        <FilterSection
+          title="Skills"
+          open={open.skills}
+          onToggle={() => toggle("skills")}
+        >
+          <input
+            placeholder="e.g. React, Python"
+            value={filters.skills}
+            onChange={(e) => onChange({ skills: e.target.value })}
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs text-slate-500">Comma-separated</p>
         </FilterSection>
 
         <FilterSection

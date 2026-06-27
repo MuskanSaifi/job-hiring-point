@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { profileCompleteness } from "@/lib/profile-completeness";
 
 type Edu = { degree: string; institution: string; year?: number };
 
@@ -97,9 +98,32 @@ export default function SeekerProfilePage() {
     return <p className="text-slate-500">Loading profile…</p>;
   }
 
+  const completeness = profileCompleteness(profile);
+
   return (
     <div>
       <h1 className="text-2xl font-bold">Profile</h1>
+      <div className="mt-4 max-w-xl rounded-xl border border-brand-100 bg-brand-50/50 p-4">
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-semibold text-brand">Profile completeness</span>
+          <span className="font-bold text-brand">{completeness.percent}%</span>
+        </div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
+          <div
+            className="h-full rounded-full bg-brand-light transition-all"
+            style={{ width: `${completeness.percent}%` }}
+          />
+        </div>
+        {completeness.missing.length > 0 ? (
+          <ul className="mt-2 list-inside list-disc text-xs text-slate-600">
+            {completeness.missing.slice(0, 4).map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-xs text-emerald-700">Profile is complete — great for applying!</p>
+        )}
+      </div>
       <form onSubmit={save} className="mt-6 flex max-w-xl flex-col gap-4">
         <label className="text-sm">
           <span className="font-medium">Headline</span>

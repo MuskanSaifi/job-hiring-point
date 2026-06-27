@@ -6,17 +6,33 @@ import toast from "react-hot-toast";
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [loading, setLoading] = useState(false);
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    toast.success("Message received! We'll get back to you within 24 hours.");
-    setForm({ name: "", email: "", subject: "", message: "" });
+    setLoading(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not send");
+        return;
+      }
+      toast.success(data.message || "Message sent!");
+      setForm({ name: "", email: "", subject: "", message: "" });
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <ContentPage
       title="Contact Us"
-      subtitle="We're here to help job seekers and employers."
+      subtitle="We're here to help job seekers and recruiters."
     >
       <div className="not-prose grid gap-8 md:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -26,7 +42,7 @@ export default function ContactPage() {
               <strong>Email:</strong> support@jobhiringpoint.com
             </li>
             <li>
-              <strong>Employers:</strong> employers@jobhiringpoint.com
+              <strong>Recruiters:</strong> recruiters@jobhiringpoint.com
             </li>
             <li>
               <strong>Hours:</strong> Mon–Sat, 9 AM – 6 PM IST
@@ -68,9 +84,10 @@ export default function ContactPage() {
             />
             <button
               type="submit"
-              className="rounded-lg bg-brand-light py-2.5 text-sm font-semibold text-white hover:bg-brand"
+              disabled={loading}
+              className="rounded-lg bg-brand-light py-2.5 text-sm font-semibold text-white hover:bg-brand disabled:opacity-50"
             >
-              Send message
+              {loading ? "Sending…" : "Send message"}
             </button>
           </div>
         </form>

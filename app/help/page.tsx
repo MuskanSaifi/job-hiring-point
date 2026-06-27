@@ -10,8 +10,8 @@ const FAQ = [
     a: "Create a seeker account, complete your profile, upload a resume, then click Apply on any job listing.",
   },
   {
-    q: "How do employers post jobs?",
-    a: "Register as an employer, set up your company profile, then go to Post a Job from your dashboard.",
+    q: "How do recruiters post jobs?",
+    a: "Register as a recruiter, set up your company profile, then go to Post a Job from your dashboard.",
   },
   {
     q: "What are job alerts?",
@@ -19,11 +19,11 @@ const FAQ = [
   },
   {
     q: "How does featured job listing work?",
-    a: "Employers can boost visibility via Razorpay checkout on published jobs. Featured jobs appear first in search.",
+    a: "Recruiters can boost visibility via Razorpay checkout on published jobs. Featured jobs appear first in search.",
   },
   {
     q: "Is Job Hiring Point free?",
-    a: "Job seekers use the platform for free. Employers have a free tier with limited active jobs; paid plans unlock more.",
+    a: "Job seekers use the platform for free. Recruiters have a free tier with limited active jobs; paid plans unlock more.",
   },
 ];
 

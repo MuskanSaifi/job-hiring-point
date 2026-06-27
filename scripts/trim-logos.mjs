@@ -70,7 +70,7 @@ async function trimFavicon(input, output, size) {
 await trimLogo("logo.png", 520);
 await trimLogo("footerlogo.png", 520);
 
-const faviconSrc = join(assets, "logo.png");
+const faviconSrc = join(assets, "3.png");
 await trimFavicon(faviconSrc, join(assets, "favicon-32.png"), 32);
 await trimFavicon(faviconSrc, join(assets, "favicon-48.png"), 48);
 await trimFavicon(faviconSrc, join(assets, "favicon.png"), 48);

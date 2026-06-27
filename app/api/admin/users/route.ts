@@ -12,7 +12,7 @@ export async function GET(req: Request) {
 
   await connectDB();
   const filter: Record<string, unknown> = {};
-  if (role && ["job_seeker", "employer", "admin"].includes(role)) {
+  if (role && ["job_seeker", "recruiter", "admin"].includes(role)) {
     filter.role = role;
   }
   if (q) {

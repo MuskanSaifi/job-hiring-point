@@ -14,7 +14,7 @@ import { paginationQuerySchema } from "@/lib/validation/request";
 export async function GET(req: Request) {
   const { session, error } = await requireAuth([
     "job_seeker",
-    "employer",
+    "recruiter",
     "admin",
   ]);
   if (error) return error;
@@ -116,7 +116,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { session, error } = await requireAuth(["job_seeker", "employer"]);
+  const { session, error } = await requireAuth(["job_seeker", "recruiter"]);
   if (error) return error;
 
   const parsed = await parseJsonBody(req, chatPostBodySchema);

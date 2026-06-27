@@ -51,13 +51,13 @@ export function RecentActivity() {
       <div className="mx-auto max-w-6xl px-4">
         <h2 className="text-2xl font-bold text-slate-900">Recent Activity</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Live updates from job seekers and employers on the platform.
+          Live updates from job seekers and recruiters on the platform.
         </p>
         <ul className="mt-8 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-slate-50/50">
           {ACTIVITIES.map((a, i) => (
             <li
               key={i}
-              className="flex items-center gap-4 px-5 py-4 transition hover:bg-white"
+              className="flex flex-col gap-2 px-4 py-4 transition hover:bg-white sm:flex-row sm:items-center sm:gap-4 sm:px-5"
             >
               <div
                 className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${a.color}`}
@@ -65,7 +65,7 @@ export function RecentActivity() {
                 <a.icon className="size-5" />
               </div>
               <p className="flex-1 text-sm text-slate-600">{a.text}</p>
-              <span className="shrink-0 text-xs text-slate-400">{a.time}</span>
+              <span className="shrink-0 text-xs text-slate-400 sm:text-right">{a.time}</span>
             </li>
           ))}
         </ul>

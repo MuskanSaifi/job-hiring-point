@@ -31,7 +31,7 @@ const DEMO_PASSWORD = "Demo@12345";
 const PRIMARY_ACCOUNTS = {
   admin: { email: `admin${DEMO_DOMAIN}`, name: "Demo Admin" },
   seeker: { email: `seeker${DEMO_DOMAIN}`, name: "Demo Seeker" },
-  employer: { email: `employer${DEMO_DOMAIN}`, name: "Demo Employer" },
+  recruiter: { email: `recruiter${DEMO_DOMAIN}`, name: "Demo Recruiter" },
 } as const;
 
 const reset = process.argv.includes("--reset");
@@ -115,7 +115,7 @@ function companyLogo(name: string) {
   return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=003b49&color=fff&size=128&bold=true`;
 }
 
-type EmployerSeed = {
+type RecruiterSeed = {
   email: string;
   name: string;
   plan: "free" | "pro" | "premium";
@@ -139,7 +139,7 @@ type EmployerSeed = {
   }>;
 };
 
-const EMPLOYERS: EmployerSeed[] = [
+const RECRUITERS: RecruiterSeed[] = [
   {
     email: `technova${DEMO_DOMAIN}`,
     name: "TechNova HR",
@@ -197,7 +197,7 @@ const EMPLOYERS: EmployerSeed[] = [
         experienceMinYears: 1,
         requiredSkills: ["sql", "python", "excel", "power bi"],
         descriptionHtml:
-          "<p>Analytics on hiring funnel and employer subscriptions.</p>",
+          "<p>Analytics on hiring funnel and recruiter subscriptions.</p>",
       },
       {
         title: "QA Automation Engineer",
@@ -208,7 +208,7 @@ const EMPLOYERS: EmployerSeed[] = [
         experienceMinYears: 2,
         requiredSkills: ["selenium", "playwright", "javascript"],
         descriptionHtml:
-          "<p>Automate regression for employer and seeker flows.</p>",
+          "<p>Automate regression for recruiter and seeker flows flows.</p>",
       },
     ],
   },
@@ -555,9 +555,9 @@ const SEEKERS = [
       ],
     },
     applications: [
-      { employerEmail: `technova${DEMO_DOMAIN}`, jobTitle: "Senior Full Stack Developer", status: "shortlisted" as const },
-      { employerEmail: `technova${DEMO_DOMAIN}`, jobTitle: "React Frontend Engineer", status: "applied" as const },
-      { employerEmail: `growthmart${DEMO_DOMAIN}`, jobTitle: "Digital Marketing Manager", status: "rejected" as const },
+      { recruiterEmail: `technova${DEMO_DOMAIN}`, jobTitle: "Senior Full Stack Developer", status: "shortlisted" as const },
+      { recruiterEmail: `technova${DEMO_DOMAIN}`, jobTitle: "React Frontend Engineer", status: "applied" as const },
+      { recruiterEmail: `growthmart${DEMO_DOMAIN}`, jobTitle: "Digital Marketing Manager", status: "rejected" as const },
     ],
   },
   {
@@ -575,8 +575,8 @@ const SEEKERS = [
       ],
     },
     applications: [
-      { employerEmail: `technova${DEMO_DOMAIN}`, jobTitle: "Data Analyst", status: "interview_scheduled" as const },
-      { employerEmail: `finedge${DEMO_DOMAIN}`, jobTitle: "Chartered Accountant", status: "applied" as const },
+      { recruiterEmail: `technova${DEMO_DOMAIN}`, jobTitle: "Data Analyst", status: "interview_scheduled" as const },
+      { recruiterEmail: `finedge${DEMO_DOMAIN}`, jobTitle: "Chartered Accountant", status: "applied" as const },
     ],
   },
   {
@@ -594,8 +594,8 @@ const SEEKERS = [
       ],
     },
     applications: [
-      { employerEmail: `growthmart${DEMO_DOMAIN}`, jobTitle: "Inside Sales Executive", status: "shortlisted" as const },
-      { employerEmail: `growthmart${DEMO_DOMAIN}`, jobTitle: "HR Generalist", status: "applied" as const },
+      { recruiterEmail: `growthmart${DEMO_DOMAIN}`, jobTitle: "Inside Sales Executive", status: "shortlisted" as const },
+      { recruiterEmail: `growthmart${DEMO_DOMAIN}`, jobTitle: "HR Generalist", status: "applied" as const },
     ],
   },
   {
@@ -611,8 +611,8 @@ const SEEKERS = [
       education: [{ degree: "B.E. IT", institution: "VTU", year: 2018 }],
     },
     applications: [
-      { employerEmail: `wipro${DEMO_DOMAIN}`, jobTitle: "Cloud Engineer", status: "shortlisted" as const },
-      { employerEmail: `tcs${DEMO_DOMAIN}`, jobTitle: "Java Developer", status: "applied" as const },
+      { recruiterEmail: `wipro${DEMO_DOMAIN}`, jobTitle: "Cloud Engineer", status: "shortlisted" as const },
+      { recruiterEmail: `tcs${DEMO_DOMAIN}`, jobTitle: "Java Developer", status: "applied" as const },
     ],
   },
   {
@@ -628,8 +628,8 @@ const SEEKERS = [
       education: [{ degree: "B.Sc Nursing", institution: "RIMS", year: 2020 }],
     },
     applications: [
-      { employerEmail: `apollo${DEMO_DOMAIN}`, jobTitle: "Staff Nurse", status: "interview_scheduled" as const },
-      { employerEmail: `employer${DEMO_DOMAIN}`, jobTitle: "HR Executive", status: "applied" as const },
+      { recruiterEmail: `apollo${DEMO_DOMAIN}`, jobTitle: "Staff Nurse", status: "interview_scheduled" as const },
+      { recruiterEmail: `recruiter${DEMO_DOMAIN}`, jobTitle: "HR Executive", status: "applied" as const },
     ],
   },
 ];
@@ -656,7 +656,7 @@ async function clearDemoData() {
     );
     const companyIds = companies.map((c) => c._id);
     await Job.deleteMany({
-      $or: [{ employerId: { $in: userIds } }, { companyId: { $in: companyIds } }],
+      $or: [{ recruiterId: { $in: userIds } }, { companyId: { $in: companyIds } }],
     });
     await Company.deleteMany({ ownerId: { $in: userIds } });
     await JobSeekerProfile.deleteMany({ userId: { $in: userIds } });
@@ -695,7 +695,7 @@ async function seedCategories() {
 async function upsertUser(input: {
   email: string;
   name: string;
-  role: "employer" | "job_seeker" | "admin";
+  role: "recruiter" | "job_seeker" | "admin";
   plan?: "free" | "pro" | "premium";
 }) {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
@@ -721,14 +721,14 @@ async function upsertUser(input: {
   return user;
 }
 
-async function seedEmployers(categoryMap: Map<string, mongoose.Types.ObjectId>) {
+async function seedRecruiters(categoryMap: Map<string, mongoose.Types.ObjectId>) {
   const featuredUntil = new Date(Date.now() + 14 * 86_400_000);
 
-  for (const emp of EMPLOYERS) {
+  for (const emp of RECRUITERS) {
     const user = await upsertUser({
       email: emp.email,
       name: emp.name,
-      role: "employer",
+      role: "recruiter",
       plan: emp.plan,
     });
 
@@ -748,17 +748,17 @@ async function seedEmployers(categoryMap: Map<string, mongoose.Types.ObjectId>) 
       { upsert: true, new: true }
     );
 
-    console.log(`\nEmployer: ${emp.company.name} (${emp.email})`);
+    console.log(`\nRecruiter: ${emp.company.name} (${emp.email})`);
 
     for (const j of emp.jobs) {
       const categoryId = categoryMap.get(j.categorySlug) ?? null;
       const featured = !!j.featured;
 
       await Job.findOneAndUpdate(
-        { employerId: user._id, title: j.title },
+        { recruiterId: user._id, title: j.title },
         {
           $set: {
-            employerId: user._id,
+            recruiterId: user._id,
             companyId: company._id,
             categoryId,
             title: j.title,
@@ -809,13 +809,13 @@ async function seedSeekers() {
     console.log(`\nSeeker: ${s.name} (${s.email})`);
 
     for (const app of s.applications) {
-      const employer = await User.findOne({
-        email: app.employerEmail.toLowerCase(),
+      const recruiter = await User.findOne({
+        email: app.recruiterEmail.toLowerCase(),
       });
-      if (!employer) continue;
+      if (!recruiter) continue;
 
       const job = await Job.findOne({
-        employerId: employer._id,
+        recruiterId: recruiter._id,
         title: app.jobTitle,
       });
       if (!job) continue;
@@ -871,21 +871,21 @@ async function seedPrimaryAccounts(categoryMap: Map<string, mongoose.Types.Objec
   );
   console.log(`Primary seeker: ${PRIMARY_ACCOUNTS.seeker.email}`);
 
-  const employer = await upsertUser({
-    email: PRIMARY_ACCOUNTS.employer.email,
-    name: PRIMARY_ACCOUNTS.employer.name,
-    role: "employer",
+  const recruiter = await upsertUser({
+    email: PRIMARY_ACCOUNTS.recruiter.email,
+    name: PRIMARY_ACCOUNTS.recruiter.name,
+    role: "recruiter",
     plan: "pro",
   });
   const company = await Company.findOneAndUpdate(
-    { ownerId: employer._id },
+    { ownerId: recruiter._id },
     {
       $set: {
-        ownerId: employer._id,
+        ownerId: recruiter._id,
         name: "Job Hiring Point Pvt Ltd",
         industry: "Staffing & Recruiting",
         description:
-          "Demo employer account for testing job posts and applicant management.",
+          "Demo recruiter account for testing job posts and applicant management.",
         website: "https://jobhiringpoint.com",
         companySize: "51-200",
         logoUrl: companyLogo("Job Hiring Point"),
@@ -895,15 +895,15 @@ async function seedPrimaryAccounts(categoryMap: Map<string, mongoose.Types.Objec
   );
   const itCategory = categoryMap.get("it");
   await Job.findOneAndUpdate(
-    { employerId: employer._id, title: "Software Developer" },
+    { recruiterId: recruiter._id, title: "Software Developer" },
     {
       $set: {
-        employerId: employer._id,
+        recruiterId: recruiter._id,
         companyId: company._id,
         categoryId: itCategory ?? null,
         title: "Software Developer",
         descriptionHtml:
-          "<p>Demo job listing for testing applications and employer dashboard.</p>",
+          "<p>Demo job listing for testing applications and recruiter dashboard.</p>",
         salaryMin: 600000,
         salaryMax: 1200000,
         location: "Indore",
@@ -919,10 +919,10 @@ async function seedPrimaryAccounts(categoryMap: Map<string, mongoose.Types.Objec
     { upsert: true, new: true }
   );
   await Job.findOneAndUpdate(
-    { employerId: employer._id, title: "HR Executive" },
+    { recruiterId: recruiter._id, title: "HR Executive" },
     {
       $set: {
-        employerId: employer._id,
+        recruiterId: recruiter._id,
         companyId: company._id,
         categoryId: categoryMap.get("hr") ?? null,
         title: "HR Executive",
@@ -940,7 +940,7 @@ async function seedPrimaryAccounts(categoryMap: Map<string, mongoose.Types.Objec
     },
     { upsert: true, new: true }
   );
-  console.log(`Primary employer: ${PRIMARY_ACCOUNTS.employer.email}`);
+  console.log(`Primary recruiter: ${PRIMARY_ACCOUNTS.recruiter.email}`);
 }
 
 async function seedOptionalAdmin() {
@@ -976,8 +976,8 @@ async function main() {
   console.log("\nPrimary accounts (one per role)…");
   await seedPrimaryAccounts(categoryMap);
 
-  console.log("\nEmployers & jobs…");
-  await seedEmployers(categoryMap);
+  console.log("\nRecruiters & jobs…");
+  await seedRecruiters(categoryMap);
 
   console.log("\nSeekers & applications…");
   await seedSeekers();
@@ -989,11 +989,11 @@ async function main() {
   console.log("\n── Login by role ──");
   console.log(`  Admin:    ${PRIMARY_ACCOUNTS.admin.email}`);
   console.log(`  Seeker:   ${PRIMARY_ACCOUNTS.seeker.email}`);
-  console.log(`  Employer: ${PRIMARY_ACCOUNTS.employer.email}`);
+  console.log(`  Recruiter: ${PRIMARY_ACCOUNTS.recruiter.email}`);
   console.log("\n── More demo accounts ──");
   console.log(`  Seeker:   priya.sharma${DEMO_DOMAIN}`);
-  console.log(`  Employer: technova${DEMO_DOMAIN}`);
-  console.log(`  Employer: growthmart${DEMO_DOMAIN}`);
+  console.log(`  Recruiter: technova${DEMO_DOMAIN}`);
+  console.log(`  Recruiter: growthmart${DEMO_DOMAIN}`);
   console.log("\nOpen http://localhost:3000/jobs to see published listings.\n");
 }
 

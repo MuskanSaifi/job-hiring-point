@@ -15,7 +15,7 @@ export default function AboutPage() {
     >
       <p>
         Job Hiring Point is a full-featured job portal where seekers discover roles,
-        upload resumes, and track applications — while employers post jobs, review
+        upload resumes, and track applications — while recruiters post jobs, review
         candidates, and grow their teams.
       </p>
       <h2>Our mission</h2>
@@ -26,9 +26,9 @@ export default function AboutPage() {
       <h2>What we offer</h2>
       <ul>
         <li>Thousands of job listings across categories</li>
-        <li>Verified employer profiles and company pages</li>
+        <li>Verified recruiter profiles and company pages</li>
         <li>Resume upload, job alerts, and skill-based matching</li>
-        <li>Employer dashboards with applicant tracking</li>
+        <li>Recruiter dashboards with applicant tracking</li>
         <li>Secure payments for premium listings and subscriptions</li>
       </ul>
       <p>

@@ -5,7 +5,7 @@ import { countUnreadNotifications } from "@/services/notifications.service";
 export async function GET() {
   const { session, error } = await requireAuth([
     "job_seeker",
-    "employer",
+    "recruiter",
     "admin",
   ]);
   if (error) return error;

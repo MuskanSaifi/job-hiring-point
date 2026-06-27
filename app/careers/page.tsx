@@ -41,7 +41,7 @@ export default function CareersPage() {
       subtitle="We're building India's most trusted job platform. Come grow with us."
     >
       <p>
-        Job Hiring Point connects job seekers with employers across India. If you care
+        Job Hiring Point connects job seekers with recruiters across India. If you care
         about impact, transparency, and great product craft — we would love to hear from
         you.
       </p>

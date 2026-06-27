@@ -5,7 +5,7 @@ import mongoose from "mongoose";
 
 type JobChatLean = {
   _id: mongoose.Types.ObjectId;
-  employerId: mongoose.Types.ObjectId;
+  recruiterId: mongoose.Types.ObjectId;
 };
 
 export type ChatAccessResult =
@@ -26,14 +26,14 @@ export async function assertChatThreadAccess(input: {
   }
 
   const job = await Job.findById(input.jobId)
-    .select("_id employerId")
+    .select("_id recruiterId")
     .lean();
   if (!job) {
     return { ok: false, status: 404, message: "Job not found" };
   }
 
-  const employerId = job.employerId.toString();
-  const isEmployer = input.role === "employer" && employerId === input.userId;
+  const recruiterId = job.recruiterId.toString();
+  const isRecruiter = input.role === "recruiter" && recruiterId === input.userId;
   const isSeeker = input.role === "job_seeker";
   const isAdmin = input.role === "admin";
 
@@ -41,7 +41,7 @@ export async function assertChatThreadAccess(input: {
     return { ok: true, job: job as JobChatLean };
   }
 
-  if (isEmployer) {
+  if (isRecruiter) {
     const applicant = await Application.exists({
       jobId: input.jobId,
       seekerId: input.peerUserId,
@@ -53,7 +53,7 @@ export async function assertChatThreadAccess(input: {
   }
 
   if (isSeeker) {
-    if (input.peerUserId !== employerId) {
+    if (input.peerUserId !== recruiterId) {
       return { ok: false, status: 403, message: "Invalid recipient" };
     }
     const applied = await Application.exists({

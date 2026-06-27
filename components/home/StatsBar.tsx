@@ -15,13 +15,13 @@ export function StatsBar() {
           {STATS.map((s) => (
             <div
               key={s.label}
-              className="flex items-center gap-3 md:justify-center md:px-4"
+              className="flex items-center gap-2 sm:gap-3 md:justify-center md:px-4"
             >
-              <div className="flex size-12 items-center justify-center rounded-xl bg-brand-50 text-brand-light">
-                <s.icon className="size-5" />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-light sm:size-12">
+                <s.icon className="size-4 sm:size-5" />
               </div>
-              <div>
-                <p className="text-xl font-bold text-slate-900">{s.value}</p>
+              <div className="min-w-0">
+                <p className="text-lg font-bold text-slate-900 sm:text-xl">{s.value}</p>
                 <p className="text-xs text-slate-500 md:text-sm">{s.label}</p>
               </div>
             </div>

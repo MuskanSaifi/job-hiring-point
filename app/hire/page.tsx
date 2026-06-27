@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FormPageLayout } from "@/components/forms/FormPageLayout";
-import { EmployerRequirementForm } from "@/components/forms/LeadForms";
+import { RecruiterRequirementForm } from "@/components/forms/LeadForms";
 
 export const metadata: Metadata = {
   title: "Post a Hiring Requirement",
@@ -11,7 +11,7 @@ export default function HirePage() {
   return (
     <FormPageLayout active="companies">
       <div className="mx-auto max-w-lg">
-        <EmployerRequirementForm />
+        <RecruiterRequirementForm />
       </div>
     </FormPageLayout>
   );

@@ -65,14 +65,14 @@ export function FeaturedJobsCarousel({ jobs }: { jobs: HomeJob[] }) {
         onClick={() => scrollByOne(-1)}
         disabled={jobs.length <= 1}
         aria-label="Previous job"
-        className="absolute left-0 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition hover:border-brand-light hover:text-brand-light disabled:cursor-not-allowed disabled:opacity-40"
+        className="absolute left-1 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition hover:border-brand-light hover:text-brand-light disabled:cursor-not-allowed disabled:opacity-40 sm:left-0 sm:size-10"
       >
-        <ChevronLeft className="size-5" />
+        <ChevronLeft className="size-4 sm:size-5" />
       </button>
 
       <div
         ref={trackRef}
-        className="flex gap-5 overflow-x-auto scroll-smooth px-12 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-4 overflow-x-auto scroll-smooth px-10 pb-2 sm:gap-5 sm:px-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {jobs.map((job) => (
           <div key={job._id} data-job-card className="shrink-0">
@@ -86,9 +86,9 @@ export function FeaturedJobsCarousel({ jobs }: { jobs: HomeJob[] }) {
         onClick={() => scrollByOne(1)}
         disabled={jobs.length <= 1}
         aria-label="Next job"
-        className="absolute right-0 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition hover:border-brand-light hover:text-brand-light disabled:cursor-not-allowed disabled:opacity-40"
+        className="absolute right-1 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition hover:border-brand-light hover:text-brand-light disabled:cursor-not-allowed disabled:opacity-40 sm:right-0 sm:size-10"
       >
-        <ChevronRight className="size-5" />
+        <ChevronRight className="size-4 sm:size-5" />
       </button>
     </div>
   );

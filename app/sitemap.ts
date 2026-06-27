@@ -16,7 +16,7 @@ const STATIC_ROUTES = [
   "/register",
   "/pricing",
   "/job-seekers",
-  "/employers",
+  "/recruiters",
   "/internships",
   "/remote-jobs",
   "/career-tips",

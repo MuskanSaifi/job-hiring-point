@@ -8,7 +8,7 @@ import { getSubscriptionPlans, getFeaturedDailyPaise } from "@/lib/plans";
 import mongoose from "mongoose";
 
 export async function POST(req: Request) {
-  const { session, error } = await requireAuth(["employer", "admin"]);
+  const { session, error } = await requireAuth(["recruiter", "admin"]);
   if (error) return error;
 
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -23,8 +23,8 @@ export async function POST(req: Request) {
   await connectDB();
 
   if (parsed.data.purchaseKind === "subscription") {
-    if (session.role !== "employer") {
-      return jsonError("Only employers can buy subscriptions", 403);
+    if (session.role !== "recruiter") {
+      return jsonError("Only recruiters can buy subscriptions", 403);
     }
     const plans = getSubscriptionPlans();
     const def = plans[parsed.data.planKey];
@@ -60,13 +60,13 @@ export async function POST(req: Request) {
   }
 
   const { jobId, featuredDays = 14 } = parsed.data;
-  if (session.role !== "employer") {
-    return jsonError("Only employers can feature jobs", 403);
+  if (session.role !== "recruiter") {
+    return jsonError("Only recruiters can feature jobs", 403);
   }
 
   const job = await Job.findOne({
     _id: jobId,
-    employerId: session.sub,
+    recruiterId: session.sub,
   }).select("_id status");
 
   if (!job) {

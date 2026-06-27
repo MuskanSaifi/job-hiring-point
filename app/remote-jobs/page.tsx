@@ -40,7 +40,7 @@ export default function RemoteJobsPage() {
 
       <p className="mt-6">
         <Link
-          href="/jobs?q=remote"
+          href={`/jobs?jobType=remote`}
           className="inline-flex rounded-xl bg-brand-light px-5 py-2.5 text-sm font-bold text-white hover:bg-brand"
         >
           Search remote jobs

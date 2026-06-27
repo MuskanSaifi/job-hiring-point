@@ -44,7 +44,7 @@ export default function AdminPaymentsPage() {
     <div>
       <h1 className="text-2xl font-bold">Payments</h1>
       <p className="mt-1 text-sm text-slate-500">
-        Razorpay orders created from the employer subscription page.
+        Razorpay orders created from the recruiter subscription page.
       </p>
       <ul className="mt-6 flex flex-col gap-3">
         {payments.map((p) => (

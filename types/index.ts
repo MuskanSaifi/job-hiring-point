@@ -1,4 +1,4 @@
-export type UserRole = "job_seeker" | "employer" | "admin";
+export type UserRole = "job_seeker" | "recruiter" | "admin";
 
 export type SubscriptionPlan = "free" | "pro" | "premium";
 
@@ -17,11 +17,20 @@ export type JobModerationStatus =
   | "rejected"
   | "closed";
 
+export type JobType =
+  | "full_time"
+  | "part_time"
+  | "contract"
+  | "internship"
+  | "remote";
+
 export type ApplicationStatus =
   | "applied"
   | "shortlisted"
   | "rejected"
-  | "interview_scheduled";
+  | "interview_scheduled"
+  | "hired"
+  | "withdrawn";
 
 export type PaymentStatus = "created" | "paid" | "failed" | "refunded";
 

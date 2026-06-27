@@ -49,7 +49,7 @@ export const createOrderBodySchema = z.discriminatedUnion("purchaseKind", [
   }),
 ]);
 
-export const employerJobCreateSchema = z
+export const recruiterJobCreateSchema = z
   .object({
     title: z.string().trim().min(1).max(200),
     descriptionHtml: z.string().min(1).max(200_000),
@@ -60,6 +60,9 @@ export const employerJobCreateSchema = z
     experienceMinYears: z.coerce.number().min(0).max(60).optional(),
     status: z.enum(["draft", "pending_review"]).optional(),
     categoryId: z.union([objectIdString, z.literal(""), z.null()]).optional(),
+    jobType: z
+      .enum(["full_time", "part_time", "contract", "internship", "remote"])
+      .optional(),
   })
   .refine((d) => d.salaryMax >= d.salaryMin, {
     message: "salaryMax must be >= salaryMin",
@@ -88,13 +91,20 @@ export const razorpayVerifyBodySchema = z.object({
   paymentId: objectIdString,
 });
 
-export const applicationEmployerUpdateSchema = z
+export const applicationRecruiterUpdateSchema = z
   .object({
     status: z
-      .enum(["applied", "shortlisted", "rejected", "interview_scheduled"])
+      .enum([
+        "applied",
+        "shortlisted",
+        "rejected",
+        "interview_scheduled",
+        "hired",
+      ])
       .optional(),
     interviewAt: z.union([z.string(), z.null()]).optional(),
     interviewNotes: z.union([z.string(), z.null()]).optional(),
+    recruiterNotes: z.union([z.string(), z.null()]).optional(),
   })
   .refine(
     (d) =>

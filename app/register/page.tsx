@@ -14,7 +14,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"job_seeker" | "employer">("job_seeker");
+  const [role, setRole] = useState<"job_seeker" | "recruiter">("job_seeker");
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
@@ -35,7 +35,7 @@ export default function RegisterPage() {
       setUser(data.user);
       toast.success("Account created");
       if (data.user.role === "job_seeker") router.push("/seeker/profile");
-      else router.push("/employer/company");
+      else router.push("/recruiter/company");
     } finally {
       setLoading(false);
     }
@@ -44,7 +44,7 @@ export default function RegisterPage() {
   return (
     <AuthShell
       title="Create account"
-      subtitle="Join as a job seeker or employer and start in minutes."
+      subtitle="Join as a job seeker or recruiter and start in minutes."
       footer={
         <>
           Already have an account?{" "}
@@ -94,7 +94,7 @@ export default function RegisterPage() {
             {(
               [
                 ["job_seeker", "Job seeker"],
-                ["employer", "Employer"],
+                ["recruiter", "Recruiter"],
               ] as const
             ).map(([value, label]) => (
               <button

@@ -16,23 +16,19 @@ const ROLES = [
     demoEmail: "seeker@demo.jobhiringpoint.com",
   },
   {
-    id: "employer",
-    param: "employer",
-    label: "Employer",
-    demoEmail: "employer@demo.jobhiringpoint.com",
-  },
-  {
-    id: "admin",
-    param: "admin",
-    label: "Admin",
-    demoEmail: "admin@demo.jobhiringpoint.com",
+    id: "recruiter",
+    param: "recruiter",
+    label: "Recruiter",
+    demoEmail: "recruiter@demo.jobhiringpoint.com",
   },
 ] as const;
 
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const roleHint = params.get("role") || "seeker";
+  const rawRole = params.get("role") || "seeker";
+  const roleHint =
+    rawRole === "employer" ? "recruiter" : rawRole === "admin" ? "seeker" : rawRole;
   const setUser = useAuthStore((s) => s.setUser);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -65,7 +61,7 @@ export function LoginForm() {
       setUser(data.user);
       toast.success("Welcome back");
       if (data.user.role === "job_seeker") router.push("/seeker/dashboard");
-      else if (data.user.role === "employer") router.push("/employer/dashboard");
+      else if (data.user.role === "recruiter") router.push("/recruiter/dashboard");
       else if (data.user.role === "admin") router.push("/admin");
       else router.push("/");
     } finally {
@@ -83,14 +79,10 @@ export function LoginForm() {
           <Link href="/register" className="font-semibold text-brand-light hover:underline">
             Register
           </Link>
-          {" · "}
-          <Link href="/setup-admin" className="hover:text-brand-light hover:underline">
-            Admin setup
-          </Link>
         </>
       }
     >
-      <div className="mb-5 grid grid-cols-3 gap-2 rounded-xl bg-slate-100 p-1">
+      <div className="mb-5 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
         {ROLES.map((r) => (
           <button
             key={r.id}

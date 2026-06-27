@@ -18,23 +18,23 @@ export async function GET(_req: Request, ctx: Ctx) {
 
     const job = await Job.findById(id)
       .populate("companyId")
-      .populate("employerId", "name email")
+      .populate("recruiterId", "name email")
       .lean();
 
     if (!job) {
       return jsonError("Not found", 404);
     }
 
-    const employerRef = job.employerId as unknown;
-    const employerIdStr =
-      employerRef &&
-      typeof employerRef === "object" &&
-      "_id" in (employerRef as Record<string, unknown>)
-        ? String((employerRef as { _id: { toString: () => string } })._id)
-        : String(employerRef ?? "");
+    const recruiterRef = job.recruiterId as unknown;
+    const recruiterIdStr =
+      recruiterRef &&
+      typeof recruiterRef === "object" &&
+      "_id" in (recruiterRef as Record<string, unknown>)
+        ? String((recruiterRef as { _id: { toString: () => string } })._id)
+        : String(recruiterRef ?? "");
 
     const isOwner =
-      session?.role === "employer" && session.sub === employerIdStr;
+      session?.role === "recruiter" && session.sub === recruiterIdStr;
     const isAdmin = session?.role === "admin";
 
     if (job.status !== "published" && !isOwner && !isAdmin) {

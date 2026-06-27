@@ -31,18 +31,18 @@ export async function GET(req: Request) {
 
     const filter: Record<string, unknown> = {};
 
-    const isEmployerView =
-      session?.role === "employer" && searchParams.get("mine") === "1";
+    const isRecruiterView =
+      session?.role === "recruiter" && searchParams.get("mine") === "1";
 
-    if (isEmployerView && session) {
-      filter.employerId = session.sub;
+    if (isRecruiterView && session) {
+      filter.recruiterId = session.sub;
     } else if (session?.role === "admin" && searchParams.get("all") === "1") {
       /* all statuses */
     } else {
       filter.status = "published";
     }
 
-    if (categorySlug?.trim() && !isEmployerView) {
+    if (categorySlug?.trim() && !isRecruiterView) {
       const cat = await Category.findOne({
         slug: categorySlug.trim().toLowerCase(),
       })
@@ -83,7 +83,12 @@ export async function GET(req: Request) {
       filter.$or = [{ title: rx }, { location: rx }, { requiredSkills: rx }];
     }
 
-    const sort = isEmployerView
+    const jobType = searchParams.get("jobType");
+    if (jobType && jobType !== "all") {
+      filter.jobType = jobType;
+    }
+
+    const sort = isRecruiterView
       ? ({ isFeatured: -1, featuredExpiry: -1, createdAt: -1 } as const)
       : ({ isFeatured: -1, featuredExpiry: -1, createdAt: -1 } as const);
 
@@ -94,7 +99,7 @@ export async function GET(req: Request) {
         .skip(skip)
         .limit(limit)
         .select(
-          "title location salaryMin salaryMax experienceMinYears requiredSkills status createdAt companyId categoryId descriptionHtml employerId moderationNote isFeatured featuredExpiry"
+          "title location salaryMin salaryMax experienceMinYears requiredSkills status createdAt companyId categoryId descriptionHtml recruiterId moderationNote isFeatured featuredExpiry jobType"
         )
         .lean(),
       Job.countDocuments(filter),

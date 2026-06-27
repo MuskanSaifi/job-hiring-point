@@ -6,6 +6,7 @@ import { Job } from "@/models/Job";
 import { JobDetailActions } from "./JobDetailActions";
 import { JobSkillMatch } from "@/components/jobs/JobSkillMatch";
 import { JobChatPanel } from "@/components/jobs/JobChatPanel";
+import { SimilarJobs } from "@/components/jobs/SimilarJobs";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -87,13 +88,14 @@ export default async function JobDetailPage({ params }: Props) {
       <JobSkillMatch jobId={String(job._id)} />
       <JobChatPanel
         jobId={String(job._id)}
-        employerId={String(job.employerId)}
+        recruiterId={String(job.recruiterId)}
       />
 
       <div
         className="job-html mt-10 border-t border-slate-200 pt-8 text-slate-800 dark:border-slate-700 dark:text-slate-100 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-4 [&_p]:mt-2"
         dangerouslySetInnerHTML={{ __html: job.descriptionHtml }}
       />
+      <SimilarJobs jobId={String(job._id)} />
     </article>
   );
 }

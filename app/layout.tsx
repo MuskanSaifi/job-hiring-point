@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
@@ -27,15 +27,21 @@ export const metadata: Metadata = {
     template: "%s | Job Hiring Point",
   },
   description:
-    "Search jobs by category, upload your resume, and connect with verified employers on Job Hiring Point.",
+    "Search jobs by category, upload your resume, and connect with verified recruiters on Job Hiring Point.",
   icons: {
     icon: [
+      { url: "/assets/favicon.png", sizes: "48x48", type: "image/png" },
       { url: "/assets/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/assets/favicon-48.png", sizes: "48x48", type: "image/png" },
     ],
-    shortcut: "/assets/favicon-48.png",
+    shortcut: "/assets/favicon.png",
     apple: { url: "/assets/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({

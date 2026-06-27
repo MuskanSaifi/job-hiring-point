@@ -1,6 +1,6 @@
 import { Schema, models, model } from "mongoose";
 
-/** Optional employer–seeker chat; works with REST polling or external Socket.io server. */
+/** Optional recruiter–seeker chat; works with REST polling or external Socket.io server. */
 const chatMessageSchema = new Schema(
   {
     jobId: { type: Schema.Types.ObjectId, ref: "Job", required: true },

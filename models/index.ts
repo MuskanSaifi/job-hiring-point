@@ -14,3 +14,6 @@ import "./ChatMessage";
 import "./SavedJob";
 import "./JobAlert";
 import "./Lead";
+import "./ContactMessage";
+import "./Grievance";
+import "./NewsletterSubscriber";

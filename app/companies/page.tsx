@@ -45,7 +45,7 @@ export default function CompaniesPage() {
             Browse companies
           </h1>
           <p className="mt-2 text-slate-600">
-            Discover top employers hiring on Job Hiring Point — like Naukri&apos;s
+            Discover top recruiters hiring on Job Hiring Point — like Naukri&apos;s
             company search.
           </p>
           <div className="relative mt-6 max-w-xl">

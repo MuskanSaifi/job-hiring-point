@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
+import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
-import { useState } from "react";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
 import type { HomeJob } from "./HomeView";
@@ -18,6 +18,17 @@ export function FeaturedJobCard({ job }: { job: HomeJob }) {
   const user = useAuthStore((s) => s.user);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!user || user.role !== "job_seeker") return;
+    (async () => {
+      const res = await fetch("/api/seeker/saved-jobs/ids", { credentials: "include" });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.jobIds)) {
+        setSaved(data.jobIds.includes(job._id));
+      }
+    })();
+  }, [user, job._id]);
 
   async function toggleSave(e: React.MouseEvent) {
     e.preventDefault();
@@ -58,7 +69,7 @@ export function FeaturedJobCard({ job }: { job: HomeJob }) {
   return (
     <Link
       href={`/jobs/${job._id}`}
-      className="group relative flex min-w-[280px] max-w-[300px] shrink-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg"
+      className="group relative flex w-[min(85vw,280px)] max-w-[300px] shrink-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg sm:w-[280px] sm:p-5"
     >
       <button
         type="button"
@@ -98,7 +109,7 @@ export function FeaturedJobCard({ job }: { job: HomeJob }) {
 
       <div className="mt-3 flex flex-wrap gap-2">
         <span className="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand">
-          Full Time
+          {(job.jobType || "full_time").replace(/_/g, " ")}
         </span>
         {job.requiredSkills?.slice(0, 2).map((s) => (
           <span

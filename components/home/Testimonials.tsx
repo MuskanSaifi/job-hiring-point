@@ -22,7 +22,7 @@ const REVIEWS = [
     name: "Ananya Patel",
     role: "Marketing Lead at Amazon",
     quote:
-      "As a recruiter I posted jobs and got quality applicants fast. The employer dashboard is very clear.",
+      "As a recruiter I posted jobs and got quality applicants fast. The recruiter dashboard is very clear.",
     avatar:
       "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop",
   },
@@ -36,7 +36,7 @@ export function Testimonials() {
           What Our Users Say
         </h2>
         <p className="mx-auto mt-2 max-w-lg text-center text-sm text-slate-500">
-          Thousands of job seekers and employers trust Job Hiring Point every day.
+          Thousands of job seekers and recruiters trust Job Hiring Point every day.
         </p>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {REVIEWS.map((r) => (

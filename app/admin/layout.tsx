@@ -6,6 +6,7 @@ const links = [
   { href: "/admin/users", label: "Users" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/payments", label: "Payments" },
+  { href: "/admin/inbox", label: "Inbox" },
 ];
 
 export default function AdminLayout({

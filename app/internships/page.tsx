@@ -28,7 +28,7 @@ export default function InternshipsPage() {
         ].map((item) => (
           <Link
             key={item.title}
-            href={`/jobs?q=${encodeURIComponent("intern")}`}
+            href={`/jobs?jobType=internship&q=${encodeURIComponent("intern")}`}
             className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand-200 hover:shadow-md"
           >
             <span className="text-xs font-semibold uppercase text-brand-light">{item.tag}</span>
@@ -52,7 +52,7 @@ export default function InternshipsPage() {
 
       <p className="mt-6">
         <Link
-          href="/jobs?q=intern"
+          href="/jobs?jobType=internship"
           className="inline-flex rounded-xl bg-brand-light px-5 py-2.5 text-sm font-bold text-white hover:bg-brand"
         >
           Browse all internship jobs

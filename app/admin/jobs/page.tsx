@@ -9,7 +9,7 @@ export default function AdminJobsPage() {
       _id: string;
       title: string;
       status: string;
-      employerId?: { email?: string };
+      recruiterId?: { email?: string };
     }[]
   >([]);
 
@@ -54,7 +54,7 @@ export default function AdminJobsPage() {
           >
             <p className="font-semibold">{j.title}</p>
             <p className="text-xs text-slate-500">
-              {j.employerId?.email} · {j.status}
+              {j.recruiterId?.email} · {j.status}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button

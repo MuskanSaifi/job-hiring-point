@@ -17,7 +17,7 @@ export async function GET(req: Request) {
 
   const jobs = await Job.find(filter)
     .populate("companyId", "name")
-    .populate("employerId", "name email")
+    .populate("recruiterId", "name email")
     .sort({ createdAt: -1 })
     .limit(300)
     .lean();

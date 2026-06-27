@@ -7,7 +7,7 @@ import { paginationQuerySchema } from "@/lib/validation/request";
 export async function GET(req: Request) {
   const { session, error } = await requireAuth([
     "job_seeker",
-    "employer",
+    "recruiter",
     "admin",
   ]);
   if (error) return error;

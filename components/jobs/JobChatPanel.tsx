@@ -7,10 +7,10 @@ import toast from "react-hot-toast";
 
 type Props = {
   jobId: string;
-  employerId: string;
+  recruiterId: string;
 };
 
-export function JobChatPanel({ jobId, employerId }: Props) {
+export function JobChatPanel({ jobId, recruiterId }: Props) {
   const user = useAuthStore((s) => s.user);
   const [applied, setApplied] = useState(false);
   const [messages, setMessages] = useState<
@@ -19,7 +19,7 @@ export function JobChatPanel({ jobId, employerId }: Props) {
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
   const socketRef = useRef<Socket | null>(null);
-  const peerId = employerId;
+  const peerId = recruiterId;
 
   const canUse = user?.role === "job_seeker" && applied;
 
@@ -123,7 +123,7 @@ export function JobChatPanel({ jobId, employerId }: Props) {
   if (!applied) {
     return (
       <p className="mt-6 text-sm text-slate-500">
-        Apply to this job to chat with the employer in real time.
+        Apply to this job to chat with the recruiter in real time.
       </p>
     );
   }
@@ -131,10 +131,10 @@ export function JobChatPanel({ jobId, employerId }: Props) {
   return (
     <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
       <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-        Employer chat
+        Recruiter chat
       </h2>
       {typing ? (
-        <p className="mt-1 text-xs italic text-slate-500">Employer is typing…</p>
+        <p className="mt-1 text-xs italic text-slate-500">Recruiter is typing…</p>
       ) : null}
       <div className="mt-3 max-h-64 space-y-2 overflow-y-auto rounded-lg bg-white p-2 text-sm dark:bg-slate-950">
         {messages.map((m) => (

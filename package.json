@@ -13,7 +13,8 @@
     "start": "tsx server/next-with-socket.ts",
     "lint": "eslint",
     "seed": "tsx scripts/seed.ts",
-    "seed:reset": "tsx scripts/seed.ts --reset"
+    "seed:reset": "tsx scripts/seed.ts --reset",
+    "migrate:recruiter": "tsx scripts/migrate-employer-to-recruiter.ts"
   },
   "dependencies": {
     "@tiptap/extension-blockquote": "^3.23.4",

@@ -19,7 +19,7 @@ const SECTIONS = [
     title: "For users",
     links: [
       { label: "Job seekers", href: "/job-seekers" },
-      { label: "Employers", href: "/employers" },
+      { label: "Recruiters", href: "/recruiters" },
       { label: "Internships", href: "/internships" },
       { label: "Remote jobs", href: "/remote-jobs" },
       { label: "Login", href: "/login" },

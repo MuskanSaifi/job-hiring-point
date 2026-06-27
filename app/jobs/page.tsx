@@ -30,6 +30,8 @@ const EMPTY_FILTERS: JobFilters = {
   salaryMax: "",
   experience: "",
   category: "",
+  skills: "",
+  jobType: "",
 };
 
 const PAGE_SIZE = 12;
@@ -44,6 +46,8 @@ function readFiltersFromUrl(): JobFilters {
     salaryMax: sp.get("salaryMax") || "",
     experience: sp.get("experience") || "",
     category: sp.get("category") || "",
+    skills: sp.get("skills") || "",
+    jobType: sp.get("jobType") || "",
   };
 }
 
@@ -88,6 +92,8 @@ export default function JobsPage() {
     if (filters.experience && filters.experience !== "0")
       sp.set("experience", filters.experience);
     if (filters.category) sp.set("category", filters.category);
+    if (filters.skills) sp.set("skills", filters.skills);
+    if (filters.jobType) sp.set("jobType", filters.jobType);
     if (page > 1) sp.set("page", String(page));
     const qs = sp.toString();
     const next = qs ? `?${qs}` : window.location.pathname;
@@ -103,6 +109,8 @@ export default function JobsPage() {
     if (filters.experience && filters.experience !== "0")
       sp.set("experience", filters.experience);
     if (filters.category) sp.set("category", filters.category);
+    if (filters.skills) sp.set("skills", filters.skills);
+    if (filters.jobType) sp.set("jobType", filters.jobType);
     sp.set("page", String(page));
     sp.set("limit", String(PAGE_SIZE));
 
@@ -164,9 +172,7 @@ export default function JobsPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <div
-            className={`${mobileFilters ? "block" : "hidden"} lg:block lg:sticky lg:top-24 lg:self-start`}
-          >
+          <div className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
             <JobFiltersSidebar
               filters={filters}
               categories={categories}
@@ -178,8 +184,40 @@ export default function JobsPage() {
             />
           </div>
 
+          {mobileFilters ? (
+            <div className="fixed inset-0 z-50 lg:hidden">
+              <button
+                type="button"
+                className="absolute inset-0 bg-slate-900/50"
+                aria-label="Close filters"
+                onClick={() => setMobileFilters(false)}
+              />
+              <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white p-4 shadow-2xl">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-lg font-bold text-slate-900">Filters</h2>
+                  <button
+                    type="button"
+                    onClick={() => setMobileFilters(false)}
+                    className="rounded-lg px-3 py-1.5 text-sm font-semibold text-brand-light"
+                  >
+                    Done
+                  </button>
+                </div>
+                <JobFiltersSidebar
+                  filters={filters}
+                  categories={categories}
+                  onChange={patchFilters}
+                  onClear={() => {
+                    setPage(1);
+                    setFilters(EMPTY_FILTERS);
+                  }}
+                />
+              </div>
+            </div>
+          ) : null}
+
           <div className="min-w-0">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <div className="mb-4 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-slate-600">
                 {total > 0 ? (
                   <>

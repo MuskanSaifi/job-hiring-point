@@ -8,7 +8,7 @@ const userSchema = new Schema(
     name: { type: String, required: true },
     role: {
       type: String,
-      enum: ["job_seeker", "employer", "admin"] satisfies UserRole[],
+      enum: ["job_seeker", "recruiter", "admin"] satisfies UserRole[],
       required: true,
     },
     isActive: { type: Boolean, default: true },

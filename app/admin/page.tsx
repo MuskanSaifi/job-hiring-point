@@ -14,7 +14,7 @@ type Analytics = {
 
 const ROLE_LABELS: Record<string, string> = {
   job_seeker: "Job seekers",
-  employer: "Employers",
+  recruiter: "Recruiters",
   admin: "Admins",
 };
 

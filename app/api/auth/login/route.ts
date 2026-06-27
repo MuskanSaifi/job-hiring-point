@@ -4,6 +4,7 @@ import { User } from "@/models/User";
 import { signToken } from "@/lib/jwt";
 import { AUTH_COOKIE } from "@/lib/constants";
 import { jsonError, jsonOk } from "@/lib/api-helpers";
+import { normalizeRole } from "@/lib/roles";
 import type { UserRole } from "@/types";
 import { toPublicUser } from "@/lib/user-public";
 
@@ -25,10 +26,12 @@ export async function POST(req: Request) {
       return jsonError("Invalid email or password", 401);
     }
 
+    const role = normalizeRole(String(user.role)) ?? "job_seeker";
+
     const token = signToken({
       sub: user._id.toString(),
       email: user.email,
-      role: user.role as UserRole,
+      role,
     });
 
     const res = jsonOk({

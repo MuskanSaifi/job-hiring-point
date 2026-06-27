@@ -20,7 +20,7 @@ export const CAREER_ARTICLES: CareerArticle[] = [
       "Use a clean one-page format for early career profiles and two pages only when you have 8+ years of experience. Avoid graphics-heavy templates that break ATS parsers.",
       "Quantify results wherever possible: revenue influenced, users served, tickets resolved, or percentage improvements. Numbers stand out in a pile of generic bullet points.",
       "Tailor your resume for each application. Mirror keywords from the job description in your skills and experience sections — without keyword stuffing.",
-      "Upload your final PDF to your Job Hiring Point profile so employers can download it when you apply.",
+      "Upload your final PDF to your Job Hiring Point profile so recruiters can download it when you apply.",
     ],
   },
   {

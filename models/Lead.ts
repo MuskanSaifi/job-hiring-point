@@ -2,7 +2,7 @@ import mongoose, { Schema, type InferSchemaType, models, model } from "mongoose"
 
 const leadSchema = new Schema(
   {
-    type: { type: String, enum: ["candidate", "employer"], required: true },
+    type: { type: String, enum: ["candidate", "recruiter"], required: true },
     fullName: { type: String, default: "" },
     contactPerson: { type: String, default: "" },
     companyName: { type: String, default: "" },

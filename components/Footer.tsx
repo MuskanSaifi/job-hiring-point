@@ -9,6 +9,7 @@ import {
   FaXTwitter,
 } from "react-icons/fa6";
 import { Mail } from "lucide-react";
+import toast from "react-hot-toast";
 import { Logo } from "@/components/Logo";
 
 const FOOTER_LINKS = {
@@ -27,14 +28,15 @@ const FOOTER_LINKS = {
     { label: "My Applications", href: "/seeker/applications" },
     { label: "Saved Jobs", href: "/seeker/saved" },
     { label: "Job Alerts", href: "/seeker/alerts" },
+    { label: "Account settings", href: "/settings" },
   ],
-  employer: [
-    { label: "For Employers", href: "/employers" },
+  recruiter: [
+    { label: "For Recruiters", href: "/recruiters" },
     { label: "Post Hiring Req.", href: "/hire" },
-    { label: "Post a Job", href: "/employer/jobs/new" },
-    { label: "Browse Candidates", href: "/employer/candidates" },
+    { label: "Post a Job", href: "/recruiter/jobs/new" },
+    { label: "Browse Candidates", href: "/recruiter/candidates" },
     { label: "Pricing", href: "/pricing" },
-    { label: "Employer Login", href: "/login?role=employer" },
+    { label: "Recruiter Login", href: "/login?role=recruiter" },
   ],
 };
 
@@ -43,17 +45,31 @@ export function Footer() {
 
   function subscribe(e: React.FormEvent) {
     e.preventDefault();
-    setEmail("");
+    if (!email.trim()) return;
+    void (async () => {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(data.message || "Subscribed!");
+        setEmail("");
+      } else {
+        toast.error(data.error || "Subscribe failed");
+      }
+    })();
   }
 
   return (
     <footer className="mt-auto border-t border-brand-100 bg-gradient-to-b from-white via-brand-50/30 to-brand-50/60 text-slate-700">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-2 lg:grid-cols-5">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 sm:py-14 lg:grid-cols-5">
         <div className="lg:col-span-1">
-          <Logo variant="light" imageClassName="h-12 w-auto sm:h-14" />
+          <Logo variant="light" imageClassName="h-10 max-w-[200px] w-auto sm:h-12 sm:max-w-none" />
           <p className="mt-4 text-sm leading-relaxed text-slate-600">
             India&apos;s trusted job portal connecting talent with top
-            employers. Find jobs, apply easily, grow your career.
+            recruiters. Find jobs, apply easily, grow your career.
           </p>
           <div className="mt-5 flex gap-2.5">
             {[FaFacebookF, FaXTwitter, FaLinkedinIn, FaInstagram].map(
@@ -100,9 +116,9 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-wide text-brand">For Employers</h4>
+          <h4 className="text-sm font-bold uppercase tracking-wide text-brand">For Recruiters</h4>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {FOOTER_LINKS.employer.map((l) => (
+            {FOOTER_LINKS.recruiter.map((l) => (
               <li key={l.label}>
                 <Link href={l.href} className="text-slate-600 hover:text-brand-light">
                   {l.label}

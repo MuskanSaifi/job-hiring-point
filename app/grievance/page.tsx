@@ -13,10 +13,27 @@ export default function GrievancePage() {
     description: "",
   });
 
-  function submit(e: React.FormEvent) {
+  const [loading, setLoading] = useState(false);
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    toast.success("Grievance submitted. We will respond within 7 working days.");
-    setForm({ name: "", email: "", category: "general", description: "" });
+    setLoading(true);
+    try {
+      const res = await fetch("/api/grievance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not submit");
+        return;
+      }
+      toast.success(data.message || "Grievance submitted.");
+      setForm({ name: "", email: "", category: "general", description: "" });
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -26,7 +43,7 @@ export default function GrievancePage() {
     >
       <p>
         We take complaints seriously. Use this form for disputes related to job posts,
-        fraudulent employers, payment issues, or privacy concerns.
+        fraudulent listings, payment issues, or privacy concerns.
       </p>
 
       <form onSubmit={submit} className="not-prose mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -53,7 +70,7 @@ export default function GrievancePage() {
           className="mt-4 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-brand-light"
         >
           <option value="general">General complaint</option>
-          <option value="fraud">Fraudulent job / employer</option>
+          <option value="fraud">Fraudulent job / recruiter</option>
           <option value="payment">Payment / billing issue</option>
           <option value="privacy">Privacy / data concern</option>
           <option value="harassment">Harassment or abuse</option>
@@ -68,9 +85,10 @@ export default function GrievancePage() {
         />
         <button
           type="submit"
-          className="mt-4 rounded-xl bg-brand-light px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand"
+          disabled={loading}
+          className="mt-4 rounded-xl bg-brand-light px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand disabled:opacity-50"
         >
-          Submit grievance
+          {loading ? "Submitting…" : "Submit grievance"}
         </button>
       </form>
 

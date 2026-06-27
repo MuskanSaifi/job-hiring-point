@@ -180,7 +180,7 @@ export function CandidateApplyForm() {
       </form>
 
       <p className="mt-4 text-center text-xs text-slate-400">
-        Employer?{" "}
+        Recruiter?{" "}
         <Link href="/hire" className="font-semibold text-orange-400 hover:underline">
           Post a hiring requirement →
         </Link>
@@ -189,7 +189,7 @@ export function CandidateApplyForm() {
   );
 }
 
-export function EmployerRequirementForm() {
+export function RecruiterRequirementForm() {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     companyName: "",
@@ -208,7 +208,7 @@ export function EmployerRequirementForm() {
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "employer", ...form }),
+        body: JSON.stringify({ type: "recruiter", ...form }),
       });
       const data = (await res.json()) as { error?: string; message?: string };
       if (!res.ok) {
@@ -236,7 +236,7 @@ export function EmployerRequirementForm() {
     <div className="rounded-3xl border border-slate-200 bg-[#f8f4ee] p-6 shadow-xl md:p-8">
       <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-orange-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-orange-700">
         <Briefcase className="size-3.5" />
-        Employer
+        Recruiter
       </div>
       <h2 className="text-2xl font-bold text-slate-900">Post a hiring requirement</h2>
       <p className="mt-1 text-sm text-slate-600">

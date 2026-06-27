@@ -21,15 +21,15 @@ export function jobPostingLimitForPlan(plan: SubscriptionPlan): number {
   return SUBSCRIPTION_JOB_LIMITS[plan];
 }
 
-export async function countActiveEmployerJobs(employerId: string) {
+export async function countActiveRecruiterJobs(recruiterId: string) {
   return Job.countDocuments({
-    employerId,
+    recruiterId,
     status: { $in: [...ACTIVE_JOB_STATUSES] },
   });
 }
 
-export async function assertEmployerCanCreateJob(employerId: string) {
-  const user = await User.findById(employerId).lean();
+export async function assertRecruiterCanCreateJob(recruiterId: string) {
+  const user = await User.findById(recruiterId).lean();
   if (!user) {
     return { ok: false as const, error: "User not found" };
   }
@@ -41,7 +41,7 @@ export async function assertEmployerCanCreateJob(employerId: string) {
   if (!Number.isFinite(limit)) {
     return { ok: true as const, plan, count: 0, limit };
   }
-  const count = await countActiveEmployerJobs(employerId);
+  const count = await countActiveRecruiterJobs(recruiterId);
   if (count >= limit) {
     return {
       ok: false as const,

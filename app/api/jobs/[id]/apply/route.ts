@@ -8,7 +8,7 @@ import mongoose from "mongoose";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function POST(_req: Request, ctx: Ctx) {
+export async function POST(req: Request, ctx: Ctx) {
   const { session, error } = await requireAuth(["job_seeker"]);
   if (error) return error;
 
@@ -17,8 +17,16 @@ export async function POST(_req: Request, ctx: Ctx) {
     return jsonError("Invalid job");
   }
 
+  let coverLetter = "";
+  try {
+    const body = await req.json();
+    coverLetter = String(body.coverLetter ?? "").trim().slice(0, 5000);
+  } catch {
+    /* optional body */
+  }
+
   await connectDB();
-  const job = await Job.findById(id).select("title employerId status").lean();
+  const job = await Job.findById(id).select("title recruiterId status").lean();
   if (!job || job.status !== "published") {
     return jsonError("Job not available", 404);
   }
@@ -33,6 +41,7 @@ export async function POST(_req: Request, ctx: Ctx) {
       jobId: id,
       seekerId: session.sub,
       status: "applied",
+      coverLetter: coverLetter || undefined,
     });
   } catch (e) {
     if ((e as { code?: number }).code === 11000) {
@@ -42,7 +51,7 @@ export async function POST(_req: Request, ctx: Ctx) {
   }
 
   await createNotification({
-    userId: job.employerId.toString(),
+    userId: job.recruiterId.toString(),
     type: "application_received",
     message: `New application for "${job.title}"`,
     meta: { jobId: id, seekerId: session.sub },

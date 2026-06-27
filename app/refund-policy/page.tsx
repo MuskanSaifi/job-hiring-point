@@ -8,7 +8,7 @@ export default function RefundPolicyPage() {
   return (
     <ContentPage title="Refund Policy" subtitle="Last updated: June 2026">
       <p>
-        This policy applies to employer subscriptions and featured job payments made
+        This policy applies to recruiter subscriptions and featured job payments made
         through Job Hiring Point via Razorpay.
       </p>
       <h2>Subscription plans</h2>

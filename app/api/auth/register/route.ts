@@ -5,28 +5,30 @@ import { User } from "@/models/User";
 import { signToken } from "@/lib/jwt";
 import { AUTH_COOKIE } from "@/lib/constants";
 import { jsonError, jsonOk } from "@/lib/api-helpers";
-import type { UserRole } from "@/types";
+import { normalizeRole } from "@/lib/roles";
 import { toPublicUser } from "@/lib/user-public";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { email, password, name, role } = body as {
+    const { email, password, name, role: rawRole } = body as {
       email?: string;
       password?: string;
       name?: string;
-      role?: UserRole;
+      role?: string;
     };
 
-    if (!email || !password || !name || !role) {
+    if (!email || !password || !name || !rawRole) {
       return jsonError("Missing fields");
     }
 
-    if (role === "admin") {
+    const role = normalizeRole(rawRole);
+
+    if (!role || role === "admin") {
       return jsonError("Invalid role");
     }
 
-    if (role !== "job_seeker" && role !== "employer") {
+    if (role !== "job_seeker" && role !== "recruiter") {
       return jsonError("Invalid role");
     }
 
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
     const token = signToken({
       sub: user._id.toString(),
       email: user.email,
-      role: user.role as UserRole,
+      role,
     });
 
     const res = jsonOk({

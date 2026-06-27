@@ -9,7 +9,7 @@ import {
 export async function POST(req: Request) {
   const { session, error } = await requireAuth([
     "job_seeker",
-    "employer",
+    "recruiter",
     "admin",
   ]);
   if (error) return error;

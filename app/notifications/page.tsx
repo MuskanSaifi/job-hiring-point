@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
+import { notificationHref } from "@/lib/notification-links";
 
 type Notification = {
   _id: string;
@@ -11,6 +12,7 @@ type Notification = {
   type: string;
   isRead: boolean;
   createdAt: string;
+  meta?: Record<string, unknown>;
 };
 
 export default function NotificationsPage() {
@@ -60,27 +62,44 @@ export default function NotificationsPage() {
         ) : null}
       </div>
       <ul className="mt-6 flex flex-col gap-2">
-        {items.map((n) => (
-          <li
-            key={n._id}
-            className={`rounded-xl border px-4 py-3 text-sm ${
-              n.isRead
-                ? "border-slate-200 bg-white text-slate-600"
-                : "border-brand-200 bg-brand-50 font-medium text-slate-800"
-            }`}
-          >
-            {n.message}
-            <p className="mt-1 text-xs text-slate-400">
-              {new Date(n.createdAt).toLocaleString()}
-            </p>
-          </li>
-        ))}
+        {items.map((n) => {
+          const href = user ? notificationHref(n.type, n.meta, user.role) : null;
+          const inner = (
+            <>
+              {n.message}
+              <p className="mt-1 text-xs text-slate-400">
+                {new Date(n.createdAt).toLocaleString()}
+              </p>
+              {href ? (
+                <p className="mt-1 text-xs font-semibold text-brand-light">View →</p>
+              ) : null}
+            </>
+          );
+          return (
+            <li
+              key={n._id}
+              className={`rounded-xl border px-4 py-3 text-sm ${
+                n.isRead
+                  ? "border-slate-200 bg-white text-slate-600"
+                  : "border-brand-200 bg-brand-50 font-medium text-slate-800"
+              }`}
+            >
+              {href ? (
+                <Link href={href} className="block hover:opacity-90">
+                  {inner}
+                </Link>
+              ) : (
+                inner
+              )}
+            </li>
+          );
+        })}
       </ul>
       {items.length === 0 ? (
         <p className="mt-12 text-center text-slate-500">No notifications yet.</p>
       ) : null}
       <p className="mt-8 text-center text-sm text-slate-500">
-        <Link href={user.role === "employer" ? "/employer/dashboard" : "/seeker/dashboard"} className="text-brand-light hover:underline">
+        <Link href={user.role === "recruiter" ? "/recruiter/dashboard" : "/seeker/dashboard"} className="text-brand-light hover:underline">
           ← Back to dashboard
         </Link>
       </p>

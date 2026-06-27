@@ -28,6 +28,7 @@ export type HomeJob = {
   salaryMin: number;
   salaryMax: number;
   requiredSkills: string[];
+  jobType?: string;
   createdAt: string;
   isFeatured?: boolean;
   companyId?: { name?: string } | null;
@@ -94,7 +95,7 @@ export function HomeView({
           <div className="relative mx-auto max-w-6xl px-4 pb-2 pt-10 md:pb-4 md:pt-14">
             <div className="grid gap-10 lg:grid-cols-2 lg:grid-rows-[auto_auto] lg:gap-x-8 lg:gap-y-0">
               <div className="relative z-10 order-1 max-w-xl lg:col-start-1 lg:row-start-1">
-                <h1 className="text-[2.5rem] font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-5xl lg:text-[3.25rem]">
+                <h1 className="text-3xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-4xl md:text-5xl lg:text-[3.25rem]">
                   Find Your Dream Job
                   <br />
                   <span className="text-brand-light">Build Your Future</span>
@@ -120,8 +121,8 @@ export function HomeView({
                 <HeroQuickStats />
               </div>
 
-              <div className="relative z-10 order-3 mx-auto w-full max-w-[440px] lg:order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:mx-0 lg:justify-self-end">
-                <div className="relative aspect-[4/5] w-full max-w-full">
+              <div className="relative z-10 order-2 mx-auto w-full max-w-[300px] sm:order-3 sm:max-w-[360px] lg:order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:mx-0 lg:max-w-[440px] lg:justify-self-end">
+                <div className="relative aspect-[3/4] w-full sm:aspect-[4/5]">
                   <div
                     className="absolute bottom-2 left-1/2 aspect-square w-full max-w-full -translate-x-1/2 rounded-full bg-brand-100/60"
                     aria-hidden
@@ -175,7 +176,7 @@ export function HomeView({
               </div>
 
               {/* Badges ke neeche + image par overlap */}
-              <div className="relative z-40 order-2 mt-4 sm:mt-2 md:mt-0 lg:order-3 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:mt-12 xl:mt-14">
+              <div className="relative z-40 order-3 mt-2 sm:mt-2 md:mt-0 lg:order-3 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:mt-12 xl:mt-14">
                 <div className="w-full max-w-5xl">
                   <HeroSearch />
                 </div>
@@ -191,10 +192,10 @@ export function HomeView({
 
       {/* Categories */}
       <section id="categories" className="mx-auto max-w-6xl px-4 pb-12 pt-8 md:pb-14 md:pt-10">
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-brand-light">Browse</p>
-            <h2 className="mt-1 text-2xl font-bold text-slate-900 md:text-3xl">
+            <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl md:text-3xl">
               Explore Top Categories
             </h2>
           </div>
@@ -228,10 +229,10 @@ export function HomeView({
 
       {/* Featured Jobs */}
       <section className="overflow-hidden border-y border-slate-100 bg-slate-50/50 py-14">
-        <div className="mx-auto flex max-w-6xl items-end justify-between px-4">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-brand-light">Hot picks</p>
-            <h2 className="mt-1 text-2xl font-bold text-slate-900 md:text-3xl">
+            <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl md:text-3xl">
               Featured Jobs
             </h2>
           </div>
@@ -247,10 +248,10 @@ export function HomeView({
 
       {/* Companies */}
       <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-brand-light">Hiring now</p>
-            <h2 className="mt-1 text-2xl font-bold text-slate-900 md:text-3xl">
+            <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl md:text-3xl">
               Top Companies Hiring
             </h2>
           </div>
@@ -261,14 +262,14 @@ export function HomeView({
             View all companies →
           </Link>
         </div>
-        <div className="mt-8 flex flex-wrap justify-center gap-4 md:justify-between">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
           {displayCompanies.map((c) => {
             const href = c._id.length > 10 ? `/companies/${c._id}` : "/companies";
             return (
               <Link
                 key={c._id}
                 href={href}
-                className="flex h-16 min-w-[120px] flex-1 items-center justify-center rounded-xl border border-slate-100 bg-white px-6 text-sm font-bold text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md md:max-w-[140px]"
+                className="flex h-14 items-center justify-center rounded-xl border border-slate-100 bg-white px-3 text-center text-xs font-bold text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md sm:h-16 sm:text-sm"
               >
                 {c.name}
               </Link>

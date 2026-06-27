@@ -17,7 +17,7 @@ const PRESS_ITEMS = [
   },
   {
     date: "April 2026",
-    title: "Job Hiring Point partners with Razorpay for secure employer subscriptions",
+    title: "Job Hiring Point partners with Razorpay for secure recruiter subscriptions",
     outlet: "Partnership",
   },
 ];

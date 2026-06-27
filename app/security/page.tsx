@@ -25,8 +25,8 @@ export default function SecurityPage() {
       <h2>Platform integrity</h2>
       <ul>
         <li>Job listings are moderated to reduce spam and fraudulent posts.</li>
-        <li>Employer accounts are verified before publishing.</li>
-        <li>Applicants control what information is shared with employers.</li>
+        <li>Recruiter accounts are verified before publishing.</li>
+        <li>Applicants control what information is shared with recruiters.</li>
       </ul>
       <h2>Report a concern</h2>
       <p>

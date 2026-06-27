@@ -7,7 +7,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const type = body.type as string;
 
-    if (type !== "candidate" && type !== "employer") {
+    if (type !== "candidate" && type !== "recruiter") {
       return jsonError("Invalid form type", 400);
     }
 
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
 
     await connectDB();
     await Lead.create({
-      type: "employer",
+      type: "recruiter",
       companyName,
       contactPerson,
       mobile,

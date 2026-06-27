@@ -8,12 +8,12 @@ const RESOURCES = [
   { title: "Resume templates", desc: "Use our profile section to upload PDF/DOC resumes recruiters can download." },
   { title: "Job search checklist", desc: "Set job alerts, save interesting roles, and track applications in one dashboard." },
   { title: "Interview preparation", desc: "Review the job description, prepare examples, and test your tech setup for video calls." },
-  { title: "Employer branding", desc: "Complete your company page so candidates learn about your culture before applying." },
+  { title: "Recruiter branding", desc: "Complete your company page so candidates learn about your culture before applying." },
 ];
 
 export default function ResourcesPage() {
   return (
-    <ContentPage title="Career Resources" subtitle="Tools and guides for job seekers and employers.">
+    <ContentPage title="Career Resources" subtitle="Tools and guides for job seekers and recruiters.">
       <ul className="not-prose flex flex-col gap-4">
         {RESOURCES.map((r) => (
           <li

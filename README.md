@@ -43,7 +43,7 @@ flowchart TB
     SApps[My applications]
   end
 
-  subgraph Employer["Employer /employer/*"]
+  subgraph Employer["Employer /recruiter/*"]
     ECompany[Company profile]
     EPost[Create / edit job]
     EApps[Review applicants]
@@ -92,7 +92,7 @@ flowchart TB
 | Role | Route prefix | Middleware |
 |------|----------------|------------|
 | `job_seeker` | `/seeker/*` | Redirects to `/login?role=seeker` if missing or wrong role |
-| `employer` | `/employer/*` | Redirects to `/login?role=employer` |
+| `employer` | `/recruiter/*` | Redirects to `/login?role=recruiter` |
 | `admin` | `/admin/*` | Redirects to `/login?role=admin` |
 
 Public routes (`/`, `/jobs`, `/jobs/[id]`, `/login`, `/register`) do not require login. Protected API routes use `requireAuth()` in `lib/api-helpers.ts` with optional role checks.
@@ -123,7 +123,7 @@ stateDiagram-v2
 | `rejected` | No |
 | `closed` | No |
 
-- **Create:** `POST /api/employer/jobs` — requires company profile; default status is `pending_review` (or `draft` if requested).
+- **Create:** `POST /api/recruiter/jobs` — requires company profile; default status is `pending_review` (or `draft` if requested).
 - **Moderate:** `PATCH /api/admin/jobs/[id]` — actions: `approve`, `reject`, `close`.
 - **List:** `GET /api/jobs` — public sees `published` only; employers can pass `mine=1`; admins can pass `all=1`.
 
@@ -193,8 +193,8 @@ sequenceDiagram
 | `pro` | 20 | Purchased via Razorpay; duration configurable (`SUBSCRIPTION_PRO_DURATION_DAYS`). |
 | `premium` | Unlimited | Same as pro but no cap. |
 
-- **Enforcement:** `POST /api/employer/jobs` calls `assertEmployerCanCreateJob` (`services/subscription.service.ts`). Expired `subscriptionExpiresAt` downgrades effective plan to `free`.
-- **Upgrade UI:** `/employer/subscription` — creates a Razorpay order with `purchaseKind: "subscription"`; `POST /api/razorpay/verify` updates the user document.
+- **Enforcement:** `POST /api/recruiter/jobs` calls `assertEmployerCanCreateJob` (`services/subscription.service.ts`). Expired `subscriptionExpiresAt` downgrades effective plan to `free`.
+- **Upgrade UI:** `/recruiter/subscription` — creates a Razorpay order with `purchaseKind: "subscription"`; `POST /api/razorpay/verify` updates the user document.
 
 ### Featured jobs
 
@@ -365,7 +365,7 @@ npm run lint    # ESLint
 | **Auth** | `POST /api/auth/register`, `login`, `logout`, `setup-admin` · `GET /api/auth/me` |
 | **Jobs (public)** | `GET /api/jobs` (pagination `meta.pagination`) · `GET /api/jobs/[id]` · `GET /api/jobs/[id]/match` · `GET /api/jobs/[id]/application-status` · `POST /api/jobs/[id]/apply` |
 | **Seeker** | `GET/PATCH /api/seeker/profile` · `POST /api/seeker/resume` · saved jobs · applications |
-| **Employer** | `GET/POST /api/employer/jobs` (plan limits) · `GET/PATCH /api/employer/jobs/[id]` · applicants · company · dashboard |
+| **Employer** | `GET/POST /api/recruiter/jobs` (plan limits) · `GET/PATCH /api/recruiter/jobs/[id]` · applicants · company · dashboard |
 | **Admin** | `GET /api/admin/analytics` · jobs/users/payments/categories CRUD and moderation |
 | **Payments** | `POST /api/razorpay/create-order` (`purchaseKind`: `subscription` or `featured_job`) · `POST /api/razorpay/verify` |
 | **Notifications** | `GET /api/notifications` · `POST /api/notifications/read` · `GET /api/notifications/unread-count` |

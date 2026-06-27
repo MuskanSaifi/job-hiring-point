@@ -8,7 +8,7 @@ import { parseJsonBody, razorpayVerifyBodySchema } from "@/lib/validation/reques
 import { getSubscriptionPlans } from "@/lib/plans";
 
 export async function POST(req: Request) {
-  const { session, error } = await requireAuth(["employer", "admin"]);
+  const { session, error } = await requireAuth(["recruiter", "admin"]);
   if (error) return error;
 
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     const days = payment.featuredDays ?? 14;
     const until = new Date(Date.now() + days * 86_400_000);
     await Job.findOneAndUpdate(
-      { _id: payment.jobId, employerId: session.sub },
+      { _id: payment.jobId, recruiterId: session.sub },
       { $set: { isFeatured: true, featuredExpiry: until } }
     );
   }

@@ -4,7 +4,7 @@ const ITEMS = [
   {
     icon: BadgeCheck,
     title: "Verified Companies",
-    desc: "Every employer is reviewed so you apply with confidence.",
+    desc: "Every recruiter is reviewed so you apply with confidence.",
   },
   {
     icon: Sparkles,

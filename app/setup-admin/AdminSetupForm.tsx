@@ -46,9 +46,9 @@ export function AdminSetupForm() {
       subtitle="One-time setup. You need ADMIN_SETUP_SECRET from your .env file."
       footer={
         <>
-          Already have an admin?{" "}
-          <Link href="/login?role=admin" className="font-semibold text-brand-light hover:underline">
-            Admin login
+          Already have an account?{" "}
+          <Link href="/login" className="font-semibold text-brand-light hover:underline">
+            Sign in
           </Link>
         </>
       }

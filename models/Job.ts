@@ -3,7 +3,7 @@ import type { JobModerationStatus } from "@/types";
 
 const jobSchema = new Schema(
   {
-    employerId: {
+    recruiterId: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
@@ -26,6 +26,11 @@ const jobSchema = new Schema(
     location: { type: String, required: true },
     requiredSkills: [{ type: String }],
     experienceMinYears: { type: Number, default: 0 },
+    jobType: {
+      type: String,
+      enum: ["full_time", "part_time", "contract", "internship", "remote"],
+      default: "full_time",
+    },
     status: {
       type: String,
       enum: [
@@ -48,7 +53,7 @@ const jobSchema = new Schema(
 
 /** Public job listings: featured first, then recency. */
 jobSchema.index({ status: 1, isFeatured: -1, featuredExpiry: -1, createdAt: -1 });
-jobSchema.index({ employerId: 1, status: 1 });
+jobSchema.index({ recruiterId: 1, status: 1 });
 jobSchema.index(
   { featuredExpiry: 1 },
   { partialFilterExpression: { isFeatured: true } }
