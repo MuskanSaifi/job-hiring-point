@@ -33,7 +33,7 @@ export default function AboutPage() {
       </ul>
       <p>
         <Link href="/jobs">Browse jobs</Link> or{" "}
-        <Link href="/register">create your free account</Link> to get started.
+        <Link href="/register">Create your free account</Link> to get started.
       </p>
     </ContentPage>
   );
