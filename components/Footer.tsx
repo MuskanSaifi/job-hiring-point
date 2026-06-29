@@ -11,6 +11,7 @@ import {
 import { Mail } from "lucide-react";
 import toast from "react-hot-toast";
 import { Logo } from "@/components/Logo";
+import { loginUrl } from "@/lib/auth-redirect";
 
 const FOOTER_LINKS = {
   quick: [
@@ -33,10 +34,10 @@ const FOOTER_LINKS = {
   recruiter: [
     { label: "For Recruiters", href: "/recruiters" },
     { label: "Post Hiring Req.", href: "/hire" },
-    { label: "Post a Job", href: "/recruiter/jobs/new" },
+    { label: "Post a Job", href: loginUrl("recruiter", "/recruiter/jobs/new") },
     { label: "Browse Candidates", href: "/recruiter/candidates" },
     { label: "Pricing", href: "/pricing" },
-    { label: "Recruiter Login", href: "/login?role=recruiter" },
+    { label: "Recruiter Login", href: "/login/recruiter" },
   ],
 };
 

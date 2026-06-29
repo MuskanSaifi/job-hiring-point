@@ -18,6 +18,14 @@ const nextConfig: NextConfig = {
             value: "no-store",
           },
           {
+            key: "Surrogate-Control",
+            value: "no-store",
+          },
+          {
+            key: "Pragma",
+            value: "no-cache",
+          },
+          {
             key: "Vary",
             value:
               "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Accept-Encoding",

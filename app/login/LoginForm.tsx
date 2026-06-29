@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -10,7 +10,9 @@ import { RoleSelector } from "@/components/auth/RoleSelector";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { Field, PrimaryButton, TextInput } from "@/components/ui/fields";
 import {
+  loginUrl,
   paramToRole,
+  registerUrl,
   resolvePostAuthPath,
   roleLabel,
   roleToParam,
@@ -23,13 +25,25 @@ const DEMO = {
   recruiter: { email: "recruiter@demo.jobhiringpoint.com", password: "Demo@12345" },
 } as const;
 
-export function LoginForm() {
+type LoginFormProps = {
+  defaultRole?: UserRole;
+};
+
+function roleFromPath(pathname: string | null): UserRole | null {
+  if (pathname?.startsWith("/login/recruiter")) return "recruiter";
+  if (pathname?.startsWith("/login/seeker")) return "job_seeker";
+  return null;
+}
+
+export function LoginForm({ defaultRole }: LoginFormProps = {}) {
   const router = useRouter();
+  const pathname = usePathname();
   const params = useSearchParams();
   const setUser = useAuthStore((s) => s.setUser);
 
   const redirect = safeRedirect(params.get("redirect"));
-  const initialRole = paramToRole(params.get("role"));
+  const initialRole =
+    defaultRole ?? roleFromPath(pathname) ?? paramToRole(params.get("role"));
 
   const [role, setRole] = useState<UserRole>(initialRole);
   const [email, setEmail] = useState("");
@@ -43,10 +57,7 @@ export function LoginForm() {
 
   function switchRole(next: UserRole) {
     setRole(next);
-    const sp = new URLSearchParams();
-    sp.set("role", roleToParam(next));
-    if (redirect) sp.set("redirect", redirect);
-    router.replace(`/login?${sp.toString()}`);
+    router.replace(loginUrl(roleToParam(next), redirect));
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -88,7 +99,7 @@ export function LoginForm() {
     setPassword(d.password);
   }
 
-  const registerHref = `/register?role=${roleToParam(role)}${redirect ? `&redirect=${encodeURIComponent(redirect)}` : ""}`;
+  const registerHref = registerUrl(roleToParam(role), redirect);
 
   return (
     <AuthShell

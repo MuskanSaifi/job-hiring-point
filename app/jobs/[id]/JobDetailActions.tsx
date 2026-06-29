@@ -4,6 +4,7 @@ import { useAuthStore } from "@/store/authStore";
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { loginUrl } from "@/lib/auth-redirect";
 
 export function JobDetailActions({ jobId }: { jobId: string }) {
   const user = useAuthStore((s) => s.user);
@@ -113,7 +114,7 @@ export function JobDetailActions({ jobId }: { jobId: string }) {
     return (
       <p className="mt-6 text-sm text-slate-500">
         <Link
-          href={`/login?role=seeker&redirect=${encodeURIComponent(`/jobs/${jobId}`)}`}
+          href={loginUrl("seeker", `/jobs/${jobId}`)}
           className="text-brand-light hover:underline"
         >
           Sign in as a job seeker

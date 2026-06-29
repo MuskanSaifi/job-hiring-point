@@ -44,3 +44,34 @@ export function resolvePostAuthPath(
   if (safe) return safe;
   return kind === "register" ? onboardingForRole(role) : dashboardForRole(role);
 }
+
+export function loginUrl(
+  role: AuthRoleParam,
+  redirect?: string | null
+): string {
+  const safe = safeRedirect(redirect);
+  const base = role === "recruiter" ? "/login/recruiter" : "/login/seeker";
+  if (!safe) return base;
+  return `${base}?redirect=${encodeURIComponent(safe)}`;
+}
+
+export function registerUrl(
+  role: AuthRoleParam,
+  redirect?: string | null
+): string {
+  const safe = safeRedirect(redirect);
+  const base = role === "recruiter" ? "/register?role=recruiter" : "/register?role=seeker";
+  if (!safe) return base;
+  return `${base}&redirect=${encodeURIComponent(safe)}`;
+}
+
+/** Protected recruiter routes need a full document navigation when logged out. */
+export function recruiterGateHref(
+  target: string,
+  isRecruiter: boolean
+): { href: string; fullNavigation: boolean } {
+  if (!target.startsWith("/recruiter") || isRecruiter) {
+    return { href: target, fullNavigation: false };
+  }
+  return { href: loginUrl("recruiter", target), fullNavigation: true };
+}

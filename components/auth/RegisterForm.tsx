@@ -10,6 +10,7 @@ import { RoleSelector } from "@/components/auth/RoleSelector";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { Field, PrimaryButton, TextInput } from "@/components/ui/fields";
 import {
+  loginUrl,
   paramToRole,
   resolvePostAuthPath,
   roleLabel,
@@ -81,7 +82,7 @@ export function RegisterForm() {
     }
   }
 
-  const loginHref = `/login?role=${roleToParam(role)}${redirect ? `&redirect=${encodeURIComponent(redirect)}` : ""}`;
+  const loginHref = loginUrl(roleToParam(role), redirect);
 
   return (
     <AuthShell

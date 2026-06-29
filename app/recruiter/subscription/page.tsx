@@ -83,7 +83,7 @@ export default function SubscriptionPage() {
     return (
       <p className="text-sm text-slate-600">
         Subscriptions are for recruiter accounts.{" "}
-        <a href="/login?role=recruiter" className="text-indigo-600 hover:underline">
+        <a href="/login/recruiter" className="text-indigo-600 hover:underline">
           Sign in as recruiter
         </a>
         .
