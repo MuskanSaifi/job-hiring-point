@@ -3,10 +3,13 @@
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
-  --brand: #003b49;
-  --brand-dark: #002830;
-  --brand-light: #008ca1;
-  --brand-muted: #e8f5f7;
+
+  /* Logo palette — Job Hiring Point */
+  --brand: #002d62;
+  --brand-dark: #001a3d;
+  --brand-light: #ff8c00;
+  --brand-muted: #5a6e8a;
+  --brand-success: #4caf50;
 }
 
 @theme inline {
@@ -15,42 +18,68 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Logo palette — Job Hiring Point */
-  --color-brand: #003b49;
-  --color-brand-dark: #002830;
-  --color-brand-light: #008ca1;
-  --color-brand-lighter: #00a3ba;
-  --color-brand-50: #e8f5f7;
-  --color-brand-100: #cceef3;
-  --color-brand-200: #99dde7;
+  /* Primary — navy blue (Job / Point / shield in logo) */
+  --color-brand: #002d62;
+  --color-brand-dark: #001a3d;
+  --color-brand-50: #eef2f8;
+  --color-brand-100: #d6e0ef;
+  --color-brand-200: #b0c4dc;
 
-  /* Map default blue utilities to brand colors site-wide */
-  --color-blue-50: #e8f5f7;
-  --color-blue-100: #cceef3;
-  --color-blue-200: #99dde7;
-  --color-blue-300: #66cddb;
-  --color-blue-400: #33b8c8;
-  --color-blue-500: #008ca1;
-  --color-blue-600: #008ca1;
-  --color-blue-700: #003b49;
-  --color-blue-800: #002830;
-  --color-blue-900: #003b49;
+  /* Accent — orange ("Hiring" in logo) — used for CTAs & links */
+  --color-brand-light: #ff8c00;
+  --color-brand-lighter: #ffa033;
 
-  --color-sky-50: #eef8fa;
-  --color-sky-100: #d9f0f4;
-  --color-sky-200: #b8e4ec;
+  /* Muted tagline grey-blue from logo */
+  --color-brand-muted: #5a6e8a;
 
-  --color-indigo-50: #e8f5f7;
-  --color-indigo-100: #cceef3;
-  --color-indigo-200: #99dde7;
-  --color-indigo-300: #66cddb;
-  --color-indigo-400: #33b8c8;
-  --color-indigo-500: #008ca1;
-  --color-indigo-600: #008ca1;
-  --color-indigo-700: #003b49;
-  --color-indigo-800: #002830;
-  --color-indigo-900: #003b49;
-  --color-indigo-950: #001a22;
+  /* Trust green (checkmark in logo) */
+  --color-brand-success: #4caf50;
+
+  /* Map blue utilities → navy brand */
+  --color-blue-50: #eef2f8;
+  --color-blue-100: #d6e0ef;
+  --color-blue-200: #b0c4dc;
+  --color-blue-300: #7a9bc4;
+  --color-blue-400: #4a73a8;
+  --color-blue-500: #ff8c00;
+  --color-blue-600: #ff8c00;
+  --color-blue-700: #002d62;
+  --color-blue-800: #001a3d;
+  --color-blue-900: #002d62;
+
+  --color-sky-50: #eef2f8;
+  --color-sky-100: #d6e0ef;
+  --color-sky-200: #b0c4dc;
+
+  /* Map indigo utilities → logo navy + orange */
+  --color-indigo-50: #eef2f8;
+  --color-indigo-100: #d6e0ef;
+  --color-indigo-200: #b0c4dc;
+  --color-indigo-300: #7a9bc4;
+  --color-indigo-400: #4a73a8;
+  --color-indigo-500: #ff8c00;
+  --color-indigo-600: #ff8c00;
+  --color-indigo-700: #002d62;
+  --color-indigo-800: #001a3d;
+  --color-indigo-900: #002d62;
+  --color-indigo-950: #001228;
+
+  /* Map orange utilities → logo orange */
+  --color-orange-50: #fff7ed;
+  --color-orange-100: #ffedd5;
+  --color-orange-200: #fed7aa;
+  --color-orange-300: #fdba74;
+  --color-orange-400: #ffa033;
+  --color-orange-500: #ff8c00;
+  --color-orange-600: #e07800;
+  --color-orange-700: #c26500;
+  --color-orange-800: #9a4f00;
+  --color-orange-900: #7c3e00;
+
+  /* Success → logo green */
+  --color-emerald-500: #4caf50;
+  --color-emerald-600: #43a047;
+  --color-emerald-700: #388e3c;
 }
 
 body {
@@ -60,5 +89,5 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--brand-light) 25%, white);
+  background: color-mix(in srgb, var(--brand-light) 30%, white);
 }

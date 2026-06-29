@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
@@ -18,31 +17,35 @@ export async function POST(req: Request) {
       role?: string;
     };
 
-    if (!email || !password || !name || !rawRole) {
-      return jsonError("Missing fields");
+    if (!email?.trim() || !password || !name?.trim() || !rawRole) {
+      return jsonError("Please fill all required fields");
+    }
+
+    if (password.length < 8) {
+      return jsonError("Password must be at least 8 characters");
     }
 
     const role = normalizeRole(rawRole);
 
     if (!role || role === "admin") {
-      return jsonError("Invalid role");
+      return jsonError("Invalid account type");
     }
 
     if (role !== "job_seeker" && role !== "recruiter") {
-      return jsonError("Invalid role");
+      return jsonError("Invalid account type");
     }
 
     await connectDB();
-    const existing = await User.findOne({ email: email.toLowerCase() });
+    const existing = await User.findOne({ email: email.toLowerCase().trim() });
     if (existing) {
-      return jsonError("Email already registered", 409);
+      return jsonError("This email is already registered. Try signing in instead.", 409);
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({
-      email: email.toLowerCase(),
+      email: email.toLowerCase().trim(),
       passwordHash,
-      name,
+      name: name.trim(),
       role,
     });
 

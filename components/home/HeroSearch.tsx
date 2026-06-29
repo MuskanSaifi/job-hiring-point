@@ -11,7 +11,7 @@ export function HeroSearch() {
 
   return (
     <div className="w-full">
-      <div className="overflow-hidden rounded-2xl border border-slate-100/90 bg-white shadow-[0_12px_48px_-12px_rgba(0,59,73,0.15)] md:rounded-3xl">
+      <div className="overflow-hidden rounded-2xl border border-slate-100/90 bg-white shadow-[0_12px_48px_-12px_rgba(0,45,98,0.12)] md:rounded-3xl">
         {/* Segmented tabs */}
         <div className="border-b border-slate-100 bg-slate-50/60 px-3 py-3 sm:px-4 md:px-6">
           <div className="flex w-full rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100 sm:inline-flex sm:w-auto">

@@ -1,18 +1,25 @@
 import bcrypt from "bcryptjs";
+import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
 import { signToken } from "@/lib/jwt";
 import { AUTH_COOKIE } from "@/lib/constants";
 import { jsonError, jsonOk } from "@/lib/api-helpers";
 import { normalizeRole } from "@/lib/roles";
-import type { UserRole } from "@/types";
+import { roleLabel } from "@/lib/auth-redirect";
 import { toPublicUser } from "@/lib/user-public";
 
 export async function POST(req: Request) {
   try {
-    const { email, password } = await req.json();
+    const body = await req.json();
+    const { email, password, expectedRole } = body as {
+      email?: string;
+      password?: string;
+      expectedRole?: string;
+    };
+
     if (!email || !password) {
-      return jsonError("Missing credentials");
+      return jsonError("Email and password are required");
     }
 
     await connectDB();
@@ -27,6 +34,19 @@ export async function POST(req: Request) {
     }
 
     const role = normalizeRole(String(user.role)) ?? "job_seeker";
+
+    if (expectedRole) {
+      const expected = normalizeRole(expectedRole);
+      if (expected && expected !== "admin" && role !== expected) {
+        return NextResponse.json(
+          {
+            error: `This email is registered as a ${roleLabel(role)}. Please select "${roleLabel(role)}" above.`,
+            actualRole: role,
+          },
+          { status: 403 }
+        );
+      }
+    }
 
     const token = signToken({
       sub: user._id.toString(),

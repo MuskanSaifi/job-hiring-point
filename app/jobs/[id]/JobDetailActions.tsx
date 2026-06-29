@@ -112,7 +112,10 @@ export function JobDetailActions({ jobId }: { jobId: string }) {
   if (!user || user.role !== "job_seeker") {
     return (
       <p className="mt-6 text-sm text-slate-500">
-        <Link href="/login?role=seeker" className="text-brand-light hover:underline">
+        <Link
+          href={`/login?role=seeker&redirect=${encodeURIComponent(`/jobs/${jobId}`)}`}
+          className="text-brand-light hover:underline"
+        >
           Sign in as a job seeker
         </Link>{" "}
         to apply or save this job.

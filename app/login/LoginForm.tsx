@@ -1,46 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { RoleSelector } from "@/components/auth/RoleSelector";
+import { PasswordField } from "@/components/auth/PasswordField";
 import { Field, PrimaryButton, TextInput } from "@/components/ui/fields";
+import {
+  paramToRole,
+  resolvePostAuthPath,
+  roleLabel,
+  roleToParam,
+  safeRedirect,
+} from "@/lib/auth-redirect";
+import type { UserRole } from "@/types";
 
-const ROLES = [
-  {
-    id: "seeker",
-    param: "seeker",
-    label: "Job Seeker",
-    demoEmail: "seeker@demo.jobhiringpoint.com",
-  },
-  {
-    id: "recruiter",
-    param: "recruiter",
-    label: "Recruiter",
-    demoEmail: "recruiter@demo.jobhiringpoint.com",
-  },
-] as const;
+const DEMO = {
+  job_seeker: { email: "seeker@demo.jobhiringpoint.com", password: "Demo@12345" },
+  recruiter: { email: "recruiter@demo.jobhiringpoint.com", password: "Demo@12345" },
+} as const;
 
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const rawRole = params.get("role") || "seeker";
-  const roleHint =
-    rawRole === "employer" ? "recruiter" : rawRole === "admin" ? "seeker" : rawRole;
   const setUser = useAuthStore((s) => s.setUser);
+
+  const redirect = safeRedirect(params.get("redirect"));
+  const initialRole = paramToRole(params.get("role"));
+
+  const [role, setRole] = useState<UserRole>(initialRole);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
 
-  const activeRole =
-    ROLES.find((r) => r.param === roleHint) ?? ROLES[0];
+  useEffect(() => {
+    setRole(initialRole);
+  }, [initialRole]);
 
-  function selectRole(param: string) {
-    const role = ROLES.find((r) => r.param === param);
-    if (role) setEmail(role.demoEmail);
-    router.replace(`/login?role=${param}`);
+  function switchRole(next: UserRole) {
+    setRole(next);
+    const sp = new URLSearchParams();
+    sp.set("role", roleToParam(next));
+    if (redirect) sp.set("redirect", redirect);
+    router.replace(`/login?${sp.toString()}`);
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -51,99 +57,131 @@ export function LoginForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, expectedRole: role }),
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Login failed");
+        if (data.actualRole) {
+          const actual = data.actualRole as UserRole;
+          toast.error(
+            data.error ||
+              `This account is registered as ${roleLabel(actual)}. Switch role above.`
+          );
+          if (actual !== role) switchRole(actual);
+        } else {
+          toast.error(data.error || "Login failed");
+        }
         return;
       }
       setUser(data.user);
-      toast.success("Welcome back");
-      if (data.user.role === "job_seeker") router.push("/seeker/dashboard");
-      else if (data.user.role === "recruiter") router.push("/recruiter/dashboard");
-      else if (data.user.role === "admin") router.push("/admin");
-      else router.push("/");
+      toast.success(`Welcome back, ${data.user.name.split(" ")[0]}!`);
+      router.push(resolvePostAuthPath(data.user.role, redirect, "login"));
     } finally {
       setLoading(false);
     }
   }
 
+  function fillDemo() {
+    const key = role === "recruiter" ? "recruiter" : "job_seeker";
+    const d = DEMO[key];
+    setEmail(d.email);
+    setPassword(d.password);
+  }
+
+  const registerHref = `/register?role=${roleToParam(role)}${redirect ? `&redirect=${encodeURIComponent(redirect)}` : ""}`;
+
   return (
     <AuthShell
+      role={role}
       title="Sign in"
-      subtitle={`Login as ${activeRole.label} to access your dashboard.`}
+      subtitle={`Access your ${roleLabel(role).toLowerCase()} dashboard with email and password.`}
       footer={
         <>
-          No account?{" "}
-          <Link href="/register" className="font-semibold text-brand-light hover:underline">
-            Register
+          New to Job Hiring Point?{" "}
+          <Link href={registerHref} className="font-semibold text-brand-light hover:underline">
+            Register free
           </Link>
         </>
       }
     >
-      <div className="mb-5 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-        {ROLES.map((r) => (
-          <button
-            key={r.id}
-            type="button"
-            onClick={() => selectRole(r.param)}
-            className={`rounded-lg px-2 py-2 text-xs font-semibold transition sm:text-sm ${
-              activeRole.param === r.param
-                ? "bg-white text-brand shadow-sm"
-                : "text-slate-500 hover:text-slate-700"
-            }`}
-          >
-            {r.label}
-          </button>
-        ))}
-      </div>
-
-      <form onSubmit={onSubmit} className="space-y-4">
-        <Field label="Email" required>
-          <TextInput
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </Field>
-
-        <Field label="Password" required>
-          <TextInput
-            type="password"
-            required
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </Field>
-
-        <div className="flex justify-end">
-          <Link
-            href="/forgot-password"
-            className="text-xs font-semibold text-brand-light hover:underline"
-          >
-            Forgot password?
-          </Link>
+      <div className="space-y-5">
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            I am a
+          </p>
+          <RoleSelector value={role} onChange={switchRole} />
         </div>
 
-        <PrimaryButton type="submit" disabled={loading}>
-          {loading ? "Signing in…" : "Sign in"}
-        </PrimaryButton>
-      </form>
+        <form onSubmit={onSubmit} className="space-y-4">
+          <Field label="Email address" required>
+            <TextInput
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </Field>
 
-      <div className="mt-5 rounded-xl border border-brand-100 bg-brand-50/60 px-4 py-3 text-xs text-slate-600">
-        <p className="font-semibold text-brand">Demo login</p>
-        <p className="mt-1">
-          Email: <span className="font-mono">{activeRole.demoEmail}</span>
-        </p>
-        <p>
-          Password: <span className="font-mono">Demo@12345</span>
-        </p>
+          <PasswordField
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            required
+          />
+
+          <div className="flex items-center justify-between text-xs">
+            <label className="flex cursor-pointer items-center gap-2 text-slate-600">
+              <input
+                type="checkbox"
+                defaultChecked
+                className="size-4 rounded border-slate-300 text-brand-light focus:ring-brand-light"
+              />
+              Keep me signed in
+            </label>
+            <Link
+              href="/forgot-password"
+              className="font-semibold text-brand-light hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
+          <PrimaryButton type="submit" disabled={loading}>
+            {loading ? "Signing in…" : `Sign in as ${roleLabel(role)}`}
+          </PrimaryButton>
+        </form>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50/80">
+          <button
+            type="button"
+            onClick={() => setShowDemo((v) => !v)}
+            className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-slate-600"
+          >
+            Try demo account
+            <span className="text-brand-light">{showDemo ? "−" : "+"}</span>
+          </button>
+          {showDemo ? (
+            <div className="border-t border-slate-200 px-4 py-3 text-xs text-slate-600">
+              <p>
+                Email: <span className="font-mono">{DEMO[role === "recruiter" ? "recruiter" : "job_seeker"].email}</span>
+              </p>
+              <p className="mt-1">
+                Password: <span className="font-mono">{DEMO[role === "recruiter" ? "recruiter" : "job_seeker"].password}</span>
+              </p>
+              <button
+                type="button"
+                onClick={fillDemo}
+                className="mt-2 font-semibold text-brand-light hover:underline"
+              >
+                Fill credentials →
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
     </AuthShell>
   );

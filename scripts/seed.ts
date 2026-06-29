@@ -112,7 +112,7 @@ const CATEGORIES = [
 ] as const;
 
 function companyLogo(name: string) {
-  return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=003b49&color=fff&size=128&bold=true`;
+  return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=002d62&color=fff&size=128&bold=true`;
 }
 
 type RecruiterSeed = {
