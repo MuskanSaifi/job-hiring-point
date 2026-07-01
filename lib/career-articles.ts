@@ -42,14 +42,14 @@ export const CAREER_ARTICLES: CareerArticle[] = [
     slug: "career-switch",
     title: "Switching careers in 2026",
     excerpt:
-      "Identify transferable skills, upskill with online courses, and network on LinkedIn.",
+      "Identify transferable skills, upskill with online courses, and grow your professional network.",
     readMinutes: 7,
     category: "Career growth",
     body: [
       "List skills from your current role that apply to the target industry: communication, analytics, project management, or customer empathy often transfer well.",
       "Close skill gaps with focused courses and build a small portfolio or side project that proves you can do the new work.",
       "Rewrite your headline and summary on Job Hiring Point to emphasise transferable strengths rather than only your old job title.",
-      "Network intentionally: informational interviews, alumni groups, and LinkedIn connections in your target field.",
+      "Network intentionally: informational interviews, alumni groups, and industry connections in your target field.",
       "Consider intermediate roles that bridge your past experience and future goal — a stepping-stone job can be faster than a cold switch.",
     ],
   },
@@ -69,10 +69,10 @@ export const CAREER_ARTICLES: CareerArticle[] = [
     ],
   },
   {
-    slug: "linkedin-profile",
-    title: "Optimise your LinkedIn for recruiters",
+    slug: "online-profile",
+    title: "Build a strong online profile for recruiters",
     excerpt:
-      "A complete profile with keywords helps recruiters discover you alongside Job Hiring Point.",
+      "A complete profile with the right keywords helps recruiters discover you on Job Hiring Point.",
     readMinutes: 4,
     category: "Personal brand",
     body: [

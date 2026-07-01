@@ -17,3 +17,4 @@ import "./Lead";
 import "./ContactMessage";
 import "./Grievance";
 import "./NewsletterSubscriber";
+import "./OtpSession";

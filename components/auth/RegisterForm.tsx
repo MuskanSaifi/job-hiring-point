@@ -6,14 +6,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { PhoneOtpAuth } from "@/components/auth/PhoneOtpAuth";
 import { RoleSelector } from "@/components/auth/RoleSelector";
-import { PasswordField } from "@/components/auth/PasswordField";
-import { Field, PrimaryButton, TextInput } from "@/components/ui/fields";
+import { Field, TextInput } from "@/components/ui/fields";
 import {
   loginUrl,
   paramToRole,
   resolvePostAuthPath,
-  roleLabel,
   roleToParam,
   safeRedirect,
 } from "@/lib/auth-redirect";
@@ -29,10 +28,7 @@ export function RegisterForm() {
 
   const [role, setRole] = useState<UserRole>(initialRole);
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     setRole(initialRole);
@@ -46,63 +42,23 @@ export function RegisterForm() {
     router.replace(`/register?${sp.toString()}`);
   }
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!acceptedTerms) {
-      toast.error("Please accept the Terms & Privacy Policy");
-      return;
-    }
-    if (password.length < 8) {
-      toast.error("Password must be at least 8 characters");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ name: name.trim(), email, password, role }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (res.status === 409) {
-          toast.error("Email already registered — try signing in");
-        } else {
-          toast.error(data.error || "Registration failed");
-        }
-        return;
-      }
-      setUser(data.user);
-      toast.success("Welcome! Let's set up your profile.");
-      router.push(resolvePostAuthPath(data.user.role, redirect, "register"));
-    } finally {
-      setLoading(false);
-    }
-  }
-
   const loginHref = loginUrl(roleToParam(role), redirect);
 
   return (
     <AuthShell
       role={role}
       title="Create your free account"
-      subtitle={
-        role === "recruiter"
-          ? "Post jobs, manage applicants, and hire faster — start in under 2 minutes."
-          : "Build your profile, apply to jobs, and get matched — 100% free for job seekers."
-      }
+      subtitle="Register with your mobile number — quick OTP verification, no password needed."
       footer={
         <>
           Already registered?{" "}
           <Link href={loginHref} className="font-semibold text-brand-light hover:underline">
-            Sign in
+            Sign in with mobile
           </Link>
         </>
       }
     >
-      <form onSubmit={onSubmit} className="space-y-5">
+      <div className="space-y-5">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             I want to
@@ -120,27 +76,6 @@ export function RegisterForm() {
           />
         </Field>
 
-        <Field label="Email address" required>
-          <TextInput
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </Field>
-
-        <PasswordField
-          label="Create password"
-          value={password}
-          onChange={setPassword}
-          autoComplete="new-password"
-          placeholder="Min. 8 characters"
-          showStrength
-          required
-        />
-
         <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-600">
           <input
             type="checkbox"
@@ -151,7 +86,7 @@ export function RegisterForm() {
           <span>
             I agree to the{" "}
             <Link href="/terms" className="font-semibold text-brand-light hover:underline" target="_blank">
-              Terms of Service
+              Terms
             </Link>{" "}
             and{" "}
             <Link href="/privacy" className="font-semibold text-brand-light hover:underline" target="_blank">
@@ -160,20 +95,31 @@ export function RegisterForm() {
           </span>
         </label>
 
-        <PrimaryButton type="submit" disabled={loading || !acceptedTerms}>
-          {loading
-            ? "Creating account…"
-            : role === "recruiter"
-              ? "Register & post jobs"
-              : "Register & find jobs"}
-        </PrimaryButton>
+        {acceptedTerms && name.trim() ? (
+          <PhoneOtpAuth
+            purpose="register"
+            role={role}
+            name={name.trim()}
+            onSuccess={(user) => {
+              setUser(user);
+              toast.success("Welcome! Account created with your mobile number.");
+              router.push(resolvePostAuthPath(user.role, redirect, "register"));
+            }}
+          />
+        ) : (
+          <p className="text-center text-xs text-slate-500">
+            {acceptedTerms
+              ? "Enter your full name above to continue"
+              : "Accept terms above to receive OTP on your mobile"}
+          </p>
+        )}
 
         <p className="text-center text-xs text-slate-500">
           {role === "job_seeker"
             ? "Job seekers never pay to apply or create a profile."
             : "Free plan includes 2 active job posts. Upgrade anytime."}
         </p>
-      </form>
+      </div>
     </AuthShell>
   );
 }

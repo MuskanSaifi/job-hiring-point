@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import { requireAuth, jsonOk } from "@/lib/api-helpers";
+import { profileCompleteness, canApplyToJobs } from "@/lib/profile-completeness";
 import { JobSeekerProfile } from "@/models/JobSeekerProfile";
 
 export async function GET() {
@@ -16,7 +17,11 @@ export async function GET() {
     }).then((d) => d.toObject());
   }
 
-  return jsonOk({ profile });
+  return jsonOk({
+    profile,
+    completeness: profileCompleteness(profile),
+    canApply: canApplyToJobs(profile),
+  });
 }
 
 export async function PUT(req: Request) {
@@ -59,5 +64,9 @@ export async function PUT(req: Request) {
     { new: true, upsert: true, setDefaultsOnInsert: true }
   ).lean();
 
-  return jsonOk({ profile });
+  return jsonOk({
+    profile,
+    completeness: profileCompleteness(profile),
+    canApply: canApplyToJobs(profile),
+  });
 }

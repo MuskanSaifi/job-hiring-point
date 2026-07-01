@@ -42,8 +42,8 @@ export function AuthShell({ title, subtitle, role = "job_seeker", children, foot
             India&apos;s trusted job portal
           </h2>
           <p className="mt-3 text-base text-slate-600">
-            Join as a <strong>{roleLabel(role)}</strong> — the same simple flow used on
-            leading job portals like Naukri and Indeed.
+            Join as a <strong>{roleLabel(role)}</strong> — a simple, secure sign-up with
+            mobile OTP and everything you need in one place.
           </p>
           <ul className="mt-8 space-y-3">
             {benefits.map((b) => (

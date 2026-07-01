@@ -11,7 +11,7 @@ export default function AboutPage() {
   return (
     <ContentPage
       title="About Job Hiring Point"
-      subtitle="Connecting talent with opportunity — inspired by platforms like Naukri, built for modern hiring."
+      subtitle="Connecting talent with opportunity — built for modern hiring across India."
     >
       <p>
         Job Hiring Point is a full-featured job portal where seekers discover roles,

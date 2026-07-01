@@ -24,6 +24,17 @@ import { JobSeekerProfile } from "../models/JobSeekerProfile";
 import { Application } from "../models/Application";
 import { slugify } from "../lib/slug";
 
+function normalizeSeedPhone(input: string): string | null {
+  const digits = input.replace(/\D/g, "");
+  if (digits.length === 10 && /^[6-9]/.test(digits)) return digits;
+  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+  return null;
+}
+
+function phonePlaceholderEmail(phone: string) {
+  return `${phone}@phone.jobhiringpoint.com`;
+}
+
 const DEMO_DOMAIN = "@demo.jobhiringpoint.com";
 const DEMO_PASSWORD = "Demo@12345";
 
@@ -943,6 +954,49 @@ async function seedPrimaryAccounts(categoryMap: Map<string, mongoose.Types.Objec
   console.log(`Primary recruiter: ${PRIMARY_ACCOUNTS.recruiter.email}`);
 }
 
+/** OTP dev login — uses OTP_TEST_PHONE from .env (default 9999999999). */
+async function seedOtpTestUser() {
+  const raw = process.env.OTP_TEST_PHONE ?? "9999999999";
+  const phone = normalizeSeedPhone(raw);
+  if (!phone) return;
+
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
+  const user = await User.findOneAndUpdate(
+    { phone },
+    {
+      $set: {
+        email: phonePlaceholderEmail(phone),
+        name: "Demo Mobile User",
+        role: "job_seeker",
+        phone,
+        phoneVerified: true,
+        passwordHash,
+        isActive: true,
+        subscriptionPlan: "free",
+      },
+    },
+    { upsert: true, new: true }
+  );
+
+  await JobSeekerProfile.findOneAndUpdate(
+    { userId: user._id },
+    {
+      $set: {
+        phone,
+        location: "Indore",
+        headline: "Demo account for mobile OTP login",
+        resumeUrl:
+          "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        resumeFilename: "demo-resume.pdf",
+      },
+    },
+    { upsert: true, new: true }
+  );
+
+  const otp = process.env.OTP_TEST_CODE ?? "999999";
+  console.log(`\nOTP test login: +91 ${phone} · OTP ${otp} (after npm run seed)`);
+}
+
 async function seedOptionalAdmin() {
   const email = process.env.SEED_ADMIN_EMAIL?.toLowerCase();
   if (!email) return;
@@ -975,6 +1029,7 @@ async function main() {
 
   console.log("\nPrimary accounts (one per role)…");
   await seedPrimaryAccounts(categoryMap);
+  await seedOtpTestUser();
 
   console.log("\nRecruiters & jobs…");
   await seedRecruiters(categoryMap);

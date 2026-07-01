@@ -64,6 +64,7 @@ export async function middleware(request: NextRequest) {
     pathname === "/login" ||
     pathname === "/login/recruiter" ||
     pathname === "/login/seeker" ||
+    pathname === "/login/admin" ||
     pathname === "/register" ||
     pathname === "/forgot-password" ||
     pathname.startsWith("/reset-password")
@@ -105,7 +106,7 @@ export async function middleware(request: NextRequest) {
   }
   if (pathname.startsWith("/admin")) {
     if (!session || session.role !== "admin") {
-      const login = new URL("/login", request.url);
+      const login = new URL("/login/admin", request.url);
       login.searchParams.set("redirect", pathname);
       return noStoreRedirect(login);
     }
@@ -125,6 +126,7 @@ export const config = {
     "/login",
     "/login/recruiter",
     "/login/seeker",
+    "/login/admin",
     "/register",
     "/forgot-password",
     "/reset-password",

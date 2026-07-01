@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { loginUrl } from "@/lib/auth-redirect";
+import { CompleteProfileModal } from "@/components/seeker/CompleteProfileModal";
 
 export function JobDetailActions({ jobId }: { jobId: string }) {
   const user = useAuthStore((s) => s.user);
@@ -14,6 +15,9 @@ export function JobDetailActions({ jobId }: { jobId: string }) {
   const [applicationId, setApplicationId] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [showApplyModal, setShowApplyModal] = useState(false);
+  const [showProfileGate, setShowProfileGate] = useState(false);
+  const [profilePercent, setProfilePercent] = useState(0);
+  const [profileMissing, setProfileMissing] = useState<string[]>([]);
   const [coverLetter, setCoverLetter] = useState("");
 
   useEffect(() => {
@@ -36,6 +40,22 @@ export function JobDetailActions({ jobId }: { jobId: string }) {
     };
   }, [jobId, user]);
 
+  async function checkProfileAndApply() {
+    const res = await fetch("/api/seeker/profile", { credentials: "include" });
+    const data = await res.json();
+    if (!res.ok) {
+      toast.error(data.error || "Could not load profile");
+      return;
+    }
+    if (!data.canApply?.allowed) {
+      setProfilePercent(data.canApply?.percent ?? data.completeness?.percent ?? 0);
+      setProfileMissing(data.canApply?.missing ?? data.completeness?.missing ?? []);
+      setShowProfileGate(true);
+      return;
+    }
+    setShowApplyModal(true);
+  }
+
   async function apply() {
     setBusy(true);
     try {
@@ -47,6 +67,13 @@ export function JobDetailActions({ jobId }: { jobId: string }) {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data.profileIncomplete) {
+          setProfilePercent(data.percent ?? 0);
+          setProfileMissing(data.missing ?? []);
+          setShowProfileGate(true);
+          setShowApplyModal(false);
+          return;
+        }
         toast.error(data.error || "Could not apply");
         return;
       }
@@ -149,7 +176,7 @@ export function JobDetailActions({ jobId }: { jobId: string }) {
           <button
             type="button"
             disabled={busy}
-            onClick={() => setShowApplyModal(true)}
+            onClick={() => void checkProfileAndApply()}
             className="rounded-lg bg-brand-light px-4 py-2 text-sm font-semibold text-white hover:bg-brand disabled:opacity-50"
           >
             Apply now
@@ -172,10 +199,18 @@ export function JobDetailActions({ jobId }: { jobId: string }) {
             href="/seeker/profile"
             className="text-xs text-slate-500 hover:text-brand-light hover:underline"
           >
-            Upload resume in profile before applying
+            Complete profile to apply (60%+ required)
           </Link>
         )}
       </div>
+
+      {showProfileGate ? (
+        <CompleteProfileModal
+          percent={profilePercent}
+          missing={profileMissing}
+          onClose={() => setShowProfileGate(false)}
+        />
+      ) : null}
 
       {showApplyModal ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">

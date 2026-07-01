@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { verifyToken } from "@/lib/jwt";
 import { AUTH_COOKIE } from "@/lib/constants";
 import { normalizeRole, roleAllowed as checkRole } from "@/lib/roles";
@@ -6,7 +6,16 @@ import type { UserRole } from "@/types";
 
 export async function getSession() {
   const cookieStore = await cookies();
-  const token = cookieStore.get(AUTH_COOKIE)?.value;
+  let token = cookieStore.get(AUTH_COOKIE)?.value;
+
+  if (!token) {
+    const hdrs = await headers();
+    const auth = hdrs.get("authorization");
+    if (auth?.startsWith("Bearer ")) {
+      token = auth.slice(7).trim();
+    }
+  }
+
   if (!token) return null;
   const payload = verifyToken(token);
   if (!payload) return null;

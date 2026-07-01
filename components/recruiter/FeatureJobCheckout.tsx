@@ -51,7 +51,7 @@ export function FeatureJobCheckout({ jobId }: { jobId: string }) {
         key: data.keyId,
         amount: Number(data.amount),
         currency: data.currency,
-        name: "NaukriHub",
+        name: "Job Hiring Point",
         description: "Feature this job (14 days)",
         order_id: data.orderId,
         handler: async (response) => {

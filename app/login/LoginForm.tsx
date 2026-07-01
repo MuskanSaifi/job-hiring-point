@@ -6,9 +6,8 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { PhoneOtpAuth } from "@/components/auth/PhoneOtpAuth";
 import { RoleSelector } from "@/components/auth/RoleSelector";
-import { PasswordField } from "@/components/auth/PasswordField";
-import { Field, PrimaryButton, TextInput } from "@/components/ui/fields";
 import {
   loginUrl,
   paramToRole,
@@ -19,11 +18,6 @@ import {
   safeRedirect,
 } from "@/lib/auth-redirect";
 import type { UserRole } from "@/types";
-
-const DEMO = {
-  job_seeker: { email: "seeker@demo.jobhiringpoint.com", password: "Demo@12345" },
-  recruiter: { email: "recruiter@demo.jobhiringpoint.com", password: "Demo@12345" },
-} as const;
 
 type LoginFormProps = {
   defaultRole?: UserRole;
@@ -46,10 +40,6 @@ export function LoginForm({ defaultRole }: LoginFormProps = {}) {
     defaultRole ?? roleFromPath(pathname) ?? paramToRole(params.get("role"));
 
   const [role, setRole] = useState<UserRole>(initialRole);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [showDemo, setShowDemo] = useState(false);
 
   useEffect(() => {
     setRole(initialRole);
@@ -60,57 +50,18 @@ export function LoginForm({ defaultRole }: LoginFormProps = {}) {
     router.replace(loginUrl(roleToParam(next), redirect));
   }
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, password, expectedRole: role }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (data.actualRole) {
-          const actual = data.actualRole as UserRole;
-          toast.error(
-            data.error ||
-              `This account is registered as ${roleLabel(actual)}. Switch role above.`
-          );
-          if (actual !== role) switchRole(actual);
-        } else {
-          toast.error(data.error || "Login failed");
-        }
-        return;
-      }
-      setUser(data.user);
-      toast.success(`Welcome back, ${data.user.name.split(" ")[0]}!`);
-      router.push(resolvePostAuthPath(data.user.role, redirect, "login"));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function fillDemo() {
-    const key = role === "recruiter" ? "recruiter" : "job_seeker";
-    const d = DEMO[key];
-    setEmail(d.email);
-    setPassword(d.password);
-  }
-
   const registerHref = registerUrl(roleToParam(role), redirect);
 
   return (
     <AuthShell
       role={role}
       title="Sign in"
-      subtitle={`Access your ${roleLabel(role).toLowerCase()} dashboard with email and password.`}
+      subtitle={`Enter your mobile number — we'll send a one-time OTP to sign in as ${roleLabel(role).toLowerCase()}.`}
       footer={
         <>
           New to Job Hiring Point?{" "}
           <Link href={registerHref} className="font-semibold text-brand-light hover:underline">
-            Register free
+            Register with mobile
           </Link>
         </>
       }
@@ -123,76 +74,25 @@ export function LoginForm({ defaultRole }: LoginFormProps = {}) {
           <RoleSelector value={role} onChange={switchRole} />
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-4">
-          <Field label="Email address" required>
-            <TextInput
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </Field>
+        <PhoneOtpAuth
+          purpose="login"
+          role={role}
+          onRoleMismatch={(actual) => {
+            toast.error(`This number is registered as ${roleLabel(actual)}`);
+            if (actual !== role) switchRole(actual);
+          }}
+          onSuccess={(user) => {
+            setUser(user);
+            toast.success(`Welcome back, ${user.name.split(" ")[0]}!`);
+            router.push(resolvePostAuthPath(user.role, redirect, "login"));
+          }}
+        />
 
-          <PasswordField
-            label="Password"
-            value={password}
-            onChange={setPassword}
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            required
-          />
-
-          <div className="flex items-center justify-between text-xs">
-            <label className="flex cursor-pointer items-center gap-2 text-slate-600">
-              <input
-                type="checkbox"
-                defaultChecked
-                className="size-4 rounded border-slate-300 text-brand-light focus:ring-brand-light"
-              />
-              Keep me signed in
-            </label>
-            <Link
-              href="/forgot-password"
-              className="font-semibold text-brand-light hover:underline"
-            >
-              Forgot password?
-            </Link>
-          </div>
-
-          <PrimaryButton type="submit" disabled={loading}>
-            {loading ? "Signing in…" : `Sign in as ${roleLabel(role)}`}
-          </PrimaryButton>
-        </form>
-
-        <div className="rounded-xl border border-slate-200 bg-slate-50/80">
-          <button
-            type="button"
-            onClick={() => setShowDemo((v) => !v)}
-            className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-slate-600"
-          >
-            Try demo account
-            <span className="text-brand-light">{showDemo ? "−" : "+"}</span>
-          </button>
-          {showDemo ? (
-            <div className="border-t border-slate-200 px-4 py-3 text-xs text-slate-600">
-              <p>
-                Email: <span className="font-mono">{DEMO[role === "recruiter" ? "recruiter" : "job_seeker"].email}</span>
-              </p>
-              <p className="mt-1">
-                Password: <span className="font-mono">{DEMO[role === "recruiter" ? "recruiter" : "job_seeker"].password}</span>
-              </p>
-              <button
-                type="button"
-                onClick={fillDemo}
-                className="mt-2 font-semibold text-brand-light hover:underline"
-              >
-                Fill credentials →
-              </button>
-            </div>
-          ) : null}
-        </div>
+        <p className="text-center text-xs text-slate-500">
+          Dev test login: <span className="font-mono">9999999999</span> + OTP{" "}
+          <span className="font-mono">999999</span>
+          {" "}(run <span className="font-mono">npm run seed</span> in web folder first, or register once)
+        </p>
       </div>
     </AuthShell>
   );

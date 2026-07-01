@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 export const fieldInputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-light focus:ring-2 focus:ring-brand-light/20 disabled:cursor-not-allowed disabled:opacity-60";
@@ -28,12 +28,11 @@ export function Field({
   );
 }
 
-export function TextInput({
-  className = "",
-  ...props
-}: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={`${fieldInputClass} ${className}`} {...props} />;
-}
+export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
+  function TextInput({ className = "", ...props }, ref) {
+    return <input ref={ref} className={`${fieldInputClass} ${className}`} {...props} />;
+  }
+);
 
 export function SelectInput({
   className = "",

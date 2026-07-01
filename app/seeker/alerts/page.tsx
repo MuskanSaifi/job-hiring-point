@@ -79,7 +79,7 @@ export default function JobAlertsPage() {
         <div>
           <h1 className="text-2xl font-bold">Job alerts</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Get notified when new jobs match your criteria — like Naukri job alerts.
+            Get notified by email when new jobs match your saved criteria.
           </p>
         </div>
         <button

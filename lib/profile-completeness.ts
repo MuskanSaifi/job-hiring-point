@@ -53,3 +53,15 @@ export function profileCompleteness(profile: ProfileFields | null | undefined) {
 
   return { percent: score, missing };
 }
+
+/** Minimum profile % required before applying to jobs. */
+export const MIN_APPLY_PERCENT = 60;
+
+export function canApplyToJobs(profile: ProfileFields | null | undefined) {
+  const { percent, missing } = profileCompleteness(profile);
+  return {
+    allowed: percent >= MIN_APPLY_PERCENT,
+    percent,
+    missing,
+  };
+}

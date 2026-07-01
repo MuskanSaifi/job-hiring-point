@@ -5,6 +5,8 @@ const userSchema = new Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true },
     passwordHash: { type: String, required: true },
+    phone: { type: String, unique: true, sparse: true },
+    phoneVerified: { type: Boolean, default: false },
     name: { type: String, required: true },
     role: {
       type: String,
