@@ -36,6 +36,9 @@ export const metadata: Metadata = {
     shortcut: "/assets/favicon.png",
     apple: { url: "/assets/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
   },
+  verification: {
+    google: "bIT5UWPF_m-fNaWuS93nqDO11vhSjumeLlK7i9NcZF4",
+  },
 };
 
 export const viewport: Viewport = {
