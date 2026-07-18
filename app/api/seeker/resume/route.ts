@@ -19,6 +19,21 @@ export async function POST(req: Request) {
 
   const buf = Buffer.from(await file.arrayBuffer());
 
+  const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+  const allowedTypes = new Set([
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ]);
+  const ext = (file.name || "").toLowerCase();
+  const allowedExt = ext.endsWith(".pdf") || ext.endsWith(".doc") || ext.endsWith(".docx");
+  if (buf.length > MAX_RESUME_BYTES) {
+    return jsonError("Resume must be under 5 MB");
+  }
+  if (file.type && !allowedTypes.has(file.type) && !allowedExt) {
+    return jsonError("Upload a PDF or Word document (.pdf, .doc, .docx)");
+  }
+
   await connectDB();
   const existing = await JobSeekerProfile.findOne({ userId: session.sub });
   if (existing?.resumePublicId) {

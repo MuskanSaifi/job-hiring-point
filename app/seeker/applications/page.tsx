@@ -8,7 +8,12 @@ export default function SeekerApplicationsPage() {
     {
       _id: string;
       status: string;
-      jobId?: { _id: string; title?: string; location?: string };
+      jobId?: {
+        _id: string;
+        title?: string;
+        location?: string;
+        recruiterId?: string | { _id: string };
+      };
     }[]
   >([]);
 
@@ -45,6 +50,20 @@ export default function SeekerApplicationsPage() {
                 {a.status.replace("_", " ")}
               </span>
             </div>
+            {a.jobId?._id ? (() => {
+              const rid = a.jobId.recruiterId;
+              const recruiterId =
+                typeof rid === "string" ? rid : rid?._id;
+              if (!recruiterId) return null;
+              return (
+                <Link
+                  href={`/seeker/messages/${a.jobId._id}/${recruiterId}`}
+                  className="mt-3 inline-flex text-sm font-semibold text-brand-light hover:underline"
+                >
+                  Message recruiter
+                </Link>
+              );
+            })() : null}
           </li>
         ))}
       </ul>

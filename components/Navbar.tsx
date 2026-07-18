@@ -24,7 +24,8 @@ const RECRUITER_LINKS = [
 ];
 
 export function Navbar() {
-  const { user, loading } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
+  const loading = useAuthStore((s) => s.loading);
   const router = useRouter();
   const pathname = usePathname();
   const [recruiterOpen, setRecruiterOpen] = useState(false);
@@ -144,6 +145,22 @@ export function Navbar() {
             )}
             {!loading && user?.role === "job_seeker" && (
               <Link
+                href="/seeker/messages"
+                className="text-sm font-semibold text-brand-light hover:underline"
+              >
+                Messages
+              </Link>
+            )}
+            {!loading && user?.role === "recruiter" && (
+              <Link
+                href="/recruiter/messages"
+                className="text-sm font-semibold text-brand-light hover:underline"
+              >
+                Messages
+              </Link>
+            )}
+            {!loading && user?.role === "job_seeker" && (
+              <Link
                 href="/seeker/dashboard"
                 className="text-sm font-semibold text-brand-light hover:underline"
               >
@@ -244,22 +261,40 @@ export function Navbar() {
                 </div>
               )}
               {!loading && user?.role === "job_seeker" && (
-                <Link
-                  href="/seeker/dashboard"
-                  onClick={closeMobile}
-                  className="block rounded-xl bg-brand-50 py-3 text-center text-sm font-semibold text-brand"
-                >
-                  Seeker Dashboard
-                </Link>
+                <>
+                  <Link
+                    href="/seeker/messages"
+                    onClick={closeMobile}
+                    className="block rounded-xl bg-brand-50 py-3 text-center text-sm font-semibold text-brand"
+                  >
+                    Messages
+                  </Link>
+                  <Link
+                    href="/seeker/dashboard"
+                    onClick={closeMobile}
+                    className="mt-2 block rounded-xl bg-brand-50 py-3 text-center text-sm font-semibold text-brand"
+                  >
+                    Seeker Dashboard
+                  </Link>
+                </>
               )}
               {!loading && user?.role === "recruiter" && (
-                <Link
-                  href="/recruiter/dashboard"
-                  onClick={closeMobile}
-                  className="block rounded-xl bg-brand-50 py-3 text-center text-sm font-semibold text-brand"
-                >
-                  Recruiter Dashboard
-                </Link>
+                <>
+                  <Link
+                    href="/recruiter/messages"
+                    onClick={closeMobile}
+                    className="block rounded-xl bg-brand-50 py-3 text-center text-sm font-semibold text-brand"
+                  >
+                    Messages
+                  </Link>
+                  <Link
+                    href="/recruiter/dashboard"
+                    onClick={closeMobile}
+                    className="mt-2 block rounded-xl bg-brand-50 py-3 text-center text-sm font-semibold text-brand"
+                  >
+                    Recruiter Dashboard
+                  </Link>
+                </>
               )}
               {!loading && user?.role === "admin" && (
                 <Link

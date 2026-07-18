@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import { useAuthStore } from "@/store/authStore";
+import { fetchUnreadNotificationCount } from "@/lib/notifications-unread";
+
+const POLL_MS = 60_000;
 
 export function NotificationsBell() {
-  const user = useAuthStore((s) => s.user);
+  const userId = useAuthStore((s) => s.user?.id ?? null);
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<
@@ -24,22 +27,30 @@ export function NotificationsBell() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
+
     let cancelled = false;
-    async function poll() {
-      const res = await fetch("/api/notifications/unread-count", {
-        credentials: "include",
-      });
-      const j = await res.json();
-      if (!cancelled && typeof j.unread === "number") setUnread(j.unread);
+
+    async function refresh(force = false) {
+      const count = await fetchUnreadNotificationCount(force);
+      if (!cancelled && count !== null) setUnread(count);
     }
-    void poll();
-    const t = setInterval(() => void poll(), 45_000);
+
+    void refresh(true);
+
+    const interval = setInterval(() => void refresh(), POLL_MS);
+
+    function onVisible() {
+      if (document.visibilityState === "visible") void refresh();
+    }
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
       cancelled = true;
-      clearInterval(t);
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [user]);
+  }, [userId]);
 
   async function loadList() {
     const res = await fetch("/api/notifications?limit=10", {
@@ -62,7 +73,7 @@ export function NotificationsBell() {
     setUnread((u) => Math.max(0, u - 1));
   }
 
-  if (!user) return null;
+  if (!userId) return null;
 
   return (
     <div className="relative" ref={ref}>

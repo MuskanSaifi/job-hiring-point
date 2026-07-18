@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { PhoneOtpAuth } from "@/components/auth/PhoneOtpAuth";
+import { IdentityOtpAuth } from "@/components/auth/IdentityOtpAuth";
 import { RoleSelector } from "@/components/auth/RoleSelector";
 import { Field, TextInput } from "@/components/ui/fields";
 import {
@@ -48,12 +48,12 @@ export function RegisterForm() {
     <AuthShell
       role={role}
       title="Create your free account"
-      subtitle="Register with your mobile number — quick OTP verification, no password needed."
+      subtitle="Register with email — mobile OTP when required by admin settings."
       footer={
         <>
           Already registered?{" "}
           <Link href={loginHref} className="font-semibold text-brand-light hover:underline">
-            Sign in with mobile
+            Sign in
           </Link>
         </>
       }
@@ -95,24 +95,17 @@ export function RegisterForm() {
           </span>
         </label>
 
-        {acceptedTerms && name.trim() ? (
-          <PhoneOtpAuth
-            purpose="register"
-            role={role}
-            name={name.trim()}
-            onSuccess={(user) => {
-              setUser(user);
-              toast.success("Welcome! Account created with your mobile number.");
-              router.push(resolvePostAuthPath(user.role, redirect, "register"));
-            }}
-          />
-        ) : (
-          <p className="text-center text-xs text-slate-500">
-            {acceptedTerms
-              ? "Enter your full name above to continue"
-              : "Accept terms above to receive OTP on your mobile"}
-          </p>
-        )}
+        <IdentityOtpAuth
+          purpose="register"
+          role={role}
+          name={name.trim()}
+          acceptedTerms={acceptedTerms}
+          onSuccess={(user) => {
+            setUser(user);
+            toast.success("Welcome! Your account is ready.");
+            router.push(resolvePostAuthPath(user.role, redirect, "register"));
+          }}
+        />
 
         <p className="text-center text-xs text-slate-500">
           {role === "job_seeker"

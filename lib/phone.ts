@@ -15,3 +15,14 @@ export function formatPhoneDisplay(phone: string) {
 export function phonePlaceholderEmail(phone: string) {
   return `${phone}@phone.jobhiringpoint.com`;
 }
+
+export function isPhonePlaceholderEmail(email: string) {
+  return /@phone\.jobhiringpoint\.com$/i.test(email.trim());
+}
+
+export function normalizeEmail(input: string): string | null {
+  const email = input.trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (isPhonePlaceholderEmail(email)) return null;
+  return email;
+}

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Toaster } from "react-hot-toast";
+import { AppAlertProvider } from "@/components/ui/AppAlert";
 import { useAuthStore } from "@/store/authStore";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -29,9 +30,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, [setUser, setLoading]);
 
   return (
-    <>
+    <AppAlertProvider>
       <Toaster position="top-center" />
       {children}
-    </>
+    </AppAlertProvider>
   );
 }

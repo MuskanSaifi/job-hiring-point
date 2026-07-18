@@ -2,20 +2,61 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { dashboardInput } from "@/components/dashboard/DashboardUI";
+import { isValidWebsiteInput } from "@/lib/website";
+
+type CompanyForm = {
+  name: string;
+  description: string;
+  website: string;
+  industry: string;
+  companySize: string;
+  logoUrl: string;
+};
+
+const emptyForm: CompanyForm = {
+  name: "",
+  description: "",
+  website: "",
+  industry: "",
+  companySize: "",
+  logoUrl: "",
+};
 
 export default function RecruiterCompanyPage() {
-  const [company, setCompany] = useState<Record<string, string> | null>(null);
+  const [form, setForm] = useState<CompanyForm>(emptyForm);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
-      const res = await fetch("/api/recruiter/company", { credentials: "include" });
-      const data = await res.json();
-      setCompany(data.company ?? {});
-      if (data.company?.logoUrl) setLogoPreview(data.company.logoUrl);
+      try {
+        const res = await fetch("/api/recruiter/company", { credentials: "include" });
+        const data = await res.json();
+        if (!res.ok) {
+          toast.error(data.error || "Could not load company profile");
+          return;
+        }
+        const c = data.company ?? {};
+        setForm({
+          name: c.name ?? "",
+          description: c.description ?? "",
+          website: c.website ?? "",
+          industry: c.industry ?? "",
+          companySize: c.companySize ?? "",
+          logoUrl: c.logoUrl ?? "",
+        });
+        if (c.logoUrl) setLogoPreview(c.logoUrl);
+      } finally {
+        setLoading(false);
+      }
     })();
   }, []);
+
+  function setField<K extends keyof CompanyForm>(key: K, value: CompanyForm[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
 
   async function uploadLogo(f: File) {
     setBusy(true);
@@ -33,44 +74,59 @@ export default function RecruiterCompanyPage() {
         return;
       }
       setLogoPreview(data.url);
-      setCompany((c) => ({ ...c, logoUrl: data.url }));
+      setField("logoUrl", data.url);
       toast.success("Logo uploaded — save company profile to keep it");
     } finally {
       setBusy(false);
     }
   }
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (form.website.trim() && !isValidWebsiteInput(form.website)) {
+      toast.error("Enter a valid company website (e.g. https://company.com)");
+      return;
+    }
+
     setBusy(true);
-    const fd = new FormData(e.currentTarget);
-    const body = Object.fromEntries(fd.entries());
-    if (company?.logoUrl) body.logoUrl = company.logoUrl;
     try {
       const res = await fetch("/api/recruiter/company", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(body),
+        body: JSON.stringify(form),
       });
       const data = await res.json();
       if (!res.ok) {
         toast.error(data.error || "Failed");
         return;
       }
-      setCompany(data.company);
+      const c = data.company ?? {};
+      setForm({
+        name: c.name ?? "",
+        description: c.description ?? "",
+        website: c.website ?? "",
+        industry: c.industry ?? "",
+        companySize: c.companySize ?? "",
+        logoUrl: c.logoUrl ?? "",
+      });
+      if (c.logoUrl) setLogoPreview(c.logoUrl);
       toast.success("Company saved");
     } finally {
       setBusy(false);
     }
   }
 
+  if (loading) {
+    return <p className="text-sm text-slate-500">Loading company profile…</p>;
+  }
+
   return (
     <div>
-      <h1 className="text-2xl font-bold">Company profile</h1>
+      <h1 className="text-2xl font-bold text-slate-900">Company profile</h1>
       <form onSubmit={onSubmit} className="mt-6 flex max-w-xl flex-col gap-4">
         <div>
-          <p className="text-sm font-medium">Company logo</p>
+          <p className="text-sm font-medium text-slate-900">Company logo</p>
           <div className="mt-2 flex items-center gap-4">
             {logoPreview ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -92,47 +148,49 @@ export default function RecruiterCompanyPage() {
             />
           </div>
         </div>
-        <label className="text-sm font-medium">
+        <label className="text-sm font-medium text-slate-900">
           Name *
           <input
-            name="name"
             required
-            defaultValue={company?.name}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal dark:border-slate-600 dark:bg-slate-950"
+            value={form.name}
+            onChange={(e) => setField("name", e.target.value)}
+            className={`mt-1 w-full font-normal ${dashboardInput}`}
           />
         </label>
-        <label className="text-sm font-medium">
+        <label className="text-sm font-medium text-slate-900">
           Description
           <textarea
-            name="description"
             rows={4}
-            defaultValue={company?.description}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal dark:border-slate-600 dark:bg-slate-950"
+            value={form.description}
+            onChange={(e) => setField("description", e.target.value)}
+            className={`mt-1 w-full font-normal ${dashboardInput}`}
           />
         </label>
-        <label className="text-sm font-medium">
+        <label className="text-sm font-medium text-slate-900">
           Website
           <input
-            name="website"
-            defaultValue={company?.website}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal dark:border-slate-600 dark:bg-slate-950"
+            type="url"
+            value={form.website}
+            onChange={(e) => setField("website", e.target.value)}
+            placeholder="https://yourcompany.com"
+            className={`mt-1 w-full font-normal ${dashboardInput}`}
           />
         </label>
-        <label className="text-sm font-medium">
+        <label className="text-sm font-medium text-slate-900">
           Industry
           <input
-            name="industry"
-            defaultValue={company?.industry}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal dark:border-slate-600 dark:bg-slate-950"
+            value={form.industry}
+            onChange={(e) => setField("industry", e.target.value)}
+            className={`mt-1 w-full font-normal ${dashboardInput}`}
           />
         </label>
-        <label className="text-sm font-medium">
+        <label className="text-sm font-medium text-slate-900">
           Company size
           <input
-            name="companySize"
-            defaultValue={company?.companySize}
+            value={form.companySize}
+            onChange={(e) => setField("companySize", e.target.value)}
             placeholder="e.g. 51-200"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal dark:border-slate-600 dark:bg-slate-950"
+            className={`mt-1 w-full font-normal ${dashboardInput}`}
           />
         </label>
         <button
@@ -140,7 +198,7 @@ export default function RecruiterCompanyPage() {
           disabled={busy}
           className="rounded-lg bg-indigo-600 py-2 font-semibold text-white disabled:opacity-50"
         >
-          Save
+          {busy ? "Saving…" : "Save"}
         </button>
       </form>
     </div>

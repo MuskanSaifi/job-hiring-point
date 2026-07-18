@@ -1,55 +1,84 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
-import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { issueAuthResponse } from "@/lib/auth-response";
 import { verifyOtpCode } from "@/lib/otp-sms";
-import { normalizePhone, phonePlaceholderEmail } from "@/lib/phone";
+import { parseContactInput } from "@/lib/contact";
 import { jsonError } from "@/lib/api-helpers";
-import { roleLabel } from "@/lib/auth-redirect";
 import { normalizeRole } from "@/lib/roles";
+import { parseJsonBody, otpVerifySchema } from "@/lib/validation/request";
 import { JobSeekerProfile } from "@/models/JobSeekerProfile";
 import { OtpSession } from "@/models/OtpSession";
 import { User } from "@/models/User";
+import { Company } from "@/models/Company";
 
 const MAX_ATTEMPTS = 5;
 
+function resolveSessionIdentifier(raw: string) {
+  const contact = parseContactInput(raw);
+  if (!contact) return null;
+  return contact.kind === "phone" ? contact.phone : contact.email;
+}
+
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { phone: rawPhone, otp, purpose, expectedRole } = body as {
-      phone?: string;
-      otp?: string;
-      purpose?: "register" | "login";
-      expectedRole?: string;
-    };
+    const parsed = await parseJsonBody(req, otpVerifySchema);
+    if (!parsed.ok) return parsed.response;
 
-    const phone = rawPhone ? normalizePhone(rawPhone) : null;
-    if (!phone) return jsonError("Enter a valid mobile number");
-    if (!otp?.trim() || otp.trim().length !== 6) return jsonError("Enter the 6-digit OTP");
-    if (purpose !== "register" && purpose !== "login") return jsonError("Invalid request");
+    const { otp, purpose, expectedRole } = parsed.data;
+    const sessionKey = resolveSessionIdentifier(parsed.data.identifier);
+    if (!sessionKey) {
+      return jsonError("Enter a valid email address or mobile number");
+    }
 
     await connectDB();
 
     const session = await OtpSession.findOne({
-      phone,
+      identifier: sessionKey,
       purpose,
       expiresAt: { $gt: new Date() },
     }).sort({ createdAt: -1 });
 
     if (!session) {
-      return jsonError("OTP expired or not found. Request a new one.");
+      const otherPurpose = await OtpSession.findOne({
+        identifier: sessionKey,
+        expiresAt: { $gt: new Date() },
+      }).sort({ createdAt: -1 });
+
+      if (otherPurpose) {
+        return jsonError(
+          otherPurpose.purpose === "register"
+            ? "This OTP was sent for registration. Open the register page and try again."
+            : "This OTP was sent for sign-in. Open the login page and try again.",
+          400
+        );
+      }
+
+      return jsonError("OTP expired or not found. Request a new one.", 401);
     }
 
     if (session.attempts >= MAX_ATTEMPTS) {
       return jsonError("Too many wrong attempts. Request a new OTP.", 429);
     }
 
-    const valid = await verifyOtpCode(phone, otp, session.codeHash);
-    if (!valid) {
-      session.attempts += 1;
-      await session.save();
-      return jsonError("Invalid OTP. Please try again.", 401);
+    const emailOnlyRegister =
+      purpose === "register" &&
+      session.identifierType === "email" &&
+      !session.phone &&
+      !session.codeHash;
+
+    if (!emailOnlyRegister) {
+      const valid = await verifyOtpCode(
+        session.phone ?? null,
+        session.email ?? null,
+        otp,
+        session.codeHash
+      );
+      if (!valid) {
+        session.attempts += 1;
+        await session.save();
+        return jsonError("Invalid OTP. Please try again.", 401);
+      }
     }
 
     if (purpose === "register") {
@@ -58,50 +87,70 @@ export async function POST(req: Request) {
         return jsonError("Invalid account type");
       }
 
-      const existing = await User.findOne({ phone });
+      const email = session.email;
+      if (!email) return jsonError("Registration session invalid. Start again.", 400);
+
+      const phone = session.phone ?? undefined;
+
+      const existing = await User.findOne({
+        $or: [{ email }, ...(phone ? [{ phone }] : [])],
+      });
       if (existing) {
-        return jsonError("This mobile number is already registered.", 409);
+        return jsonError("This email or mobile is already registered. Try signing in.", 409);
       }
 
       const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
       const user = await User.create({
-        email: phonePlaceholderEmail(phone),
+        email,
         phone,
-        phoneVerified: true,
+        phoneVerified: !!phone,
         passwordHash,
         name: session.name?.trim() || "User",
         role,
       });
 
       if (role === "job_seeker") {
-        await JobSeekerProfile.create({ userId: user._id, phone });
+        await JobSeekerProfile.create({
+          userId: user._id,
+          phone,
+          skills: [],
+          education: [],
+        });
       }
 
-      await OtpSession.deleteMany({ phone, purpose });
+      if (role === "recruiter") {
+        await Company.create({
+          ownerId: user._id,
+          name: `${user.name}'s Company`,
+          website: session.companyWebsite ?? undefined,
+        });
+      }
+
+      await OtpSession.deleteMany({ identifier: sessionKey, purpose });
       return issueAuthResponse(user);
     }
 
-    const user = await User.findOne({ phone });
-    if (!user || !user.isActive) {
-      return jsonError("Account not found", 404);
+    const user = session.phone
+      ? await User.findOne({ phone: session.phone })
+      : await User.findOne({ email: session.email });
+
+    if (!user) {
+      return jsonError("Account not found. Please register first.", 404);
+    }
+    if (!user.isActive) {
+      return jsonError(
+        "This account has been deactivated. Please contact support.",
+        403
+      );
     }
 
     const role = normalizeRole(String(user.role)) ?? "job_seeker";
-    if (expectedRole) {
-      const expected = normalizeRole(expectedRole);
-      if (expected && expected !== "admin" && role !== expected) {
-        return NextResponse.json(
-          {
-            error: `This number is registered as a ${roleLabel(role)}. Please select "${roleLabel(role)}" above.`,
-            actualRole: role,
-          },
-          { status: 403 }
-        );
-      }
-    }
+    const expected = expectedRole ? normalizeRole(expectedRole) : undefined;
+    const roleCorrected =
+      !!expected && expected !== "admin" && role !== expected;
 
-    await OtpSession.deleteMany({ phone, purpose });
-    return issueAuthResponse(user);
+    await OtpSession.deleteMany({ identifier: sessionKey, purpose });
+    return issueAuthResponse(user, roleCorrected ? { roleCorrected: true } : undefined);
   } catch (e) {
     console.error(e);
     return jsonError("Server error", 500);

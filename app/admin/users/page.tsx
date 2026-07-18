@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import {
+  adminBtnLink,
+  adminListItem,
+  PageHeader,
+  StatusBadge,
+} from "@/components/dashboard/DashboardUI";
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<
@@ -35,28 +41,29 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Users</h1>
-      <ul className="mt-6 flex flex-col gap-2">
+    <div className="space-y-6">
+      <PageHeader title="Users" description="Manage job seekers, recruiters, and account status." />
+
+      <ul className="flex flex-col gap-2">
         {users.map((u) => (
-          <li
-            key={u._id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div>
-              <span className="font-medium">{u.name}</span>{" "}
+          <li key={u._id} className={adminListItem}>
+            <div className="min-w-0">
+              <span className="font-semibold text-slate-900">{u.name}</span>{" "}
               <span className="text-slate-500">{u.email}</span>{" "}
-              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs dark:bg-slate-800">
-                {u.role}
+              <span className="ml-1 inline-flex">
+                <StatusBadge status={u.role.replace("_", " ")} />
               </span>
+              {!u.isActive ? (
+                <span className="ml-2 text-xs font-semibold text-red-600">Inactive</span>
+              ) : null}
             </div>
             <button
               type="button"
               onClick={() => void toggleActive(u._id, u.isActive)}
               className={
                 u.isActive
-                  ? "text-sm text-red-600 hover:underline"
-                  : "text-sm text-green-600 hover:underline"
+                  ? `${adminBtnLink} !text-red-600 hover:!text-red-700`
+                  : `${adminBtnLink} !text-emerald-600 hover:!text-emerald-700`
               }
             >
               {u.isActive ? "Deactivate" : "Activate"}

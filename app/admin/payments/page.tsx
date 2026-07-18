@@ -2,6 +2,13 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import {
+  adminBtnGhost,
+  adminCard,
+  EmptyState,
+  PageHeader,
+  StatusBadge,
+} from "@/components/dashboard/DashboardUI";
 
 export default function AdminPaymentsPage() {
   const [payments, setPayments] = useState<
@@ -41,39 +48,42 @@ export default function AdminPaymentsPage() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Payments</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        Razorpay orders created from the recruiter subscription page.
-      </p>
-      <ul className="mt-6 flex flex-col gap-3">
-        {payments.map((p) => (
-          <li
-            key={p._id}
-            className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-800 dark:bg-slate-900"
-          >
-            <p className="font-medium">{p.planName}</p>
-            <p className="text-slate-500">
-              {p.userId?.name} · ₹{(p.amountPaise / 100).toLocaleString()} ·{" "}
-              <span className="font-semibold">{p.status}</span>
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {["created", "paid", "failed", "refunded"].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => void setStatus(p._id, s)}
-                  className="rounded border border-slate-200 px-2 py-1 text-xs dark:border-slate-700"
-                >
-                  Mark {s}
-                </button>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
-      {payments.length === 0 && (
-        <p className="mt-8 text-slate-500">No payment records yet.</p>
+    <div className="space-y-6">
+      <PageHeader
+        title="Payments"
+        description="Razorpay orders from recruiter subscription and featured jobs."
+      />
+
+      {payments.length === 0 ? (
+        <EmptyState message="No payment records yet." />
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {payments.map((p) => (
+            <li key={p._id} className={adminCard}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-semibold text-slate-900">{p.planName}</p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {p.userId?.name} · ₹{(p.amountPaise / 100).toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <StatusBadge status={p.status} />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {["created", "paid", "failed", "refunded"].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => void setStatus(p._id, s)}
+                    className={adminBtnGhost}
+                  >
+                    Mark {s}
+                  </button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

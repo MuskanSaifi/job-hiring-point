@@ -21,7 +21,7 @@ const jobSeekerProfileSchema = new Schema(
     location: { type: String },
     headline: { type: String },
     skills: [{ type: String }],
-    experienceYears: { type: Number, default: 0 },
+    experienceYears: { type: Number },
     experienceSummary: { type: String },
     education: [educationSchema],
     resumeUrl: { type: String },

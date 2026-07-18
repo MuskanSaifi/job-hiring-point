@@ -1,76 +1,208 @@
 import { connectDB } from "@/lib/db";
-import { dispatchOtp, otpTtlMs } from "@/lib/otp-sms";
-import { normalizePhone } from "@/lib/phone";
 import { jsonError, jsonOk } from "@/lib/api-helpers";
-import { normalizeRole } from "@/lib/roles";
+import { parseContactInput } from "@/lib/contact";
+import { parseJsonBody, otpSendSchema } from "@/lib/validation/request";
+import { dispatchOtp, otpTtlMs } from "@/lib/otp-sms";
+import { dispatchEmailOtp } from "@/lib/otp-email";
+import { normalizeEmail, normalizePhone } from "@/lib/phone";
+import { getPhoneRequiredOnRegister, getWebsiteRequiredOnRecruiterRegister } from "@/services/registration-bypass.service";
 import { OtpSession } from "@/models/OtpSession";
 import { User } from "@/models/User";
+import { normalizeWebsite } from "@/lib/website";
 
 const MAX_SENDS_PER_WINDOW = 5;
 const SEND_WINDOW_MS = 15 * 60 * 1000;
 
+function maskPhone(phone: string) {
+  return `+91 ${phone.slice(0, 5)} ${phone.slice(5, 7)}***${phone.slice(-2)}`;
+}
+
+function maskEmail(email: string) {
+  const [local, domain] = email.split("@");
+  if (!domain) return email;
+  const shown = local.length <= 2 ? local[0] : local.slice(0, 2);
+  return `${shown}***@${domain}`;
+}
+
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { phone: rawPhone, purpose, name, role: rawRole } = body as {
-      phone?: string;
-      purpose?: "register" | "login";
-      name?: string;
-      role?: string;
-    };
-
-    const phone = rawPhone ? normalizePhone(rawPhone) : null;
-    if (!phone) {
-      return jsonError("Enter a valid 10-digit Indian mobile number");
-    }
-    if (purpose !== "register" && purpose !== "login") {
-      return jsonError("Invalid request");
-    }
+    const parsed = await parseJsonBody(req, otpSendSchema);
+    if (!parsed.ok) return parsed.response;
 
     await connectDB();
 
+    if (parsed.data.purpose === "register") {
+      const { name, role } = parsed.data;
+      if (parsed.data.acceptedTerms !== true) {
+        return jsonError("You must accept the Terms and Privacy Policy to register");
+      }
+      const email = normalizeEmail(parsed.data.email);
+      if (!email) return jsonError("Enter a valid email address");
+
+      const phoneRequired = await getPhoneRequiredOnRegister();
+      const phone = parsed.data.phone?.trim()
+        ? normalizePhone(parsed.data.phone)
+        : null;
+
+      if (phoneRequired && !phone) {
+        return jsonError("Mobile number is required for registration");
+      }
+      if (parsed.data.phone?.trim() && !phone) {
+        return jsonError("Enter a valid 10-digit Indian mobile number");
+      }
+
+      let companyWebsite: string | undefined;
+      if (role === "recruiter") {
+        const websiteRequired = await getWebsiteRequiredOnRecruiterRegister();
+        const rawWebsite = parsed.data.companyWebsite?.trim() ?? "";
+        if (websiteRequired && !rawWebsite) {
+          return jsonError("Company website is required for recruiter registration");
+        }
+        if (rawWebsite) {
+          const normalized = normalizeWebsite(rawWebsite);
+          if (!normalized) {
+            return jsonError("Enter a valid company website (e.g. https://company.com)");
+          }
+          companyWebsite = normalized;
+        }
+      }
+
+      const existingEmail = await User.findOne({ email });
+      if (existingEmail) {
+        return jsonError("This email is already registered. Try signing in.", 409);
+      }
+      if (phone) {
+        const existingPhone = await User.findOne({ phone });
+        if (existingPhone) {
+          return jsonError("This mobile number is already registered. Try signing in.", 409);
+        }
+      }
+
+      const rateKey = phone ?? email;
+      const recentCount = await OtpSession.countDocuments({
+        identifier: rateKey,
+        createdAt: { $gte: new Date(Date.now() - SEND_WINDOW_MS) },
+      });
+      if (recentCount >= MAX_SENDS_PER_WINDOW) {
+        return jsonError("Too many OTP requests. Please wait 15 minutes.", 429);
+      }
+
+      let codeHash: string | null = null;
+      let identifier = email;
+      let identifierType: "phone" | "email" = "email";
+      let channel: "sms" | "email" = "email";
+      let masked = maskEmail(email);
+
+      if (phone) {
+        const dispatched = await dispatchOtp(phone);
+        codeHash = dispatched.codeHash;
+        identifier = phone;
+        identifierType = "phone";
+        channel = "sms";
+        masked = maskPhone(phone);
+      }
+
+      await OtpSession.deleteMany({ identifier, purpose: "register" });
+      await OtpSession.create({
+        identifier,
+        identifierType,
+        email,
+        phone: phone ?? undefined,
+        codeHash,
+        purpose: "register",
+        name,
+        role,
+        companyWebsite,
+        expiresAt: new Date(Date.now() + otpTtlMs()),
+      });
+
+      return jsonOk({
+        ok: true,
+        identifier,
+        channel,
+        masked,
+        message:
+          channel === "sms"
+            ? "OTP sent to your mobile"
+            : "Enter the verification code to continue",
+        expiresInSeconds: Math.floor(otpTtlMs() / 1000),
+      });
+    }
+
+    const contact = parseContactInput(parsed.data.identifier);
+    if (!contact) {
+      return jsonError("Enter a valid email address or 10-digit mobile number");
+    }
+
+    let user =
+      contact.kind === "email"
+        ? await User.findOne({ email: contact.email })
+        : await User.findOne({ phone: contact.phone });
+
+    if (!user) {
+      return jsonError(
+        "No account found. Please register first or check your email/mobile.",
+        400
+      );
+    }
+    if (!user.isActive) {
+      return jsonError(
+        "This account has been deactivated. Please contact support.",
+        403
+      );
+    }
+
     const recentCount = await OtpSession.countDocuments({
-      phone,
+      identifier: contact.kind === "phone" ? contact.phone : user.email,
+      purpose: "login",
       createdAt: { $gte: new Date(Date.now() - SEND_WINDOW_MS) },
     });
     if (recentCount >= MAX_SENDS_PER_WINDOW) {
       return jsonError("Too many OTP requests. Please wait 15 minutes.", 429);
     }
 
-    const existing = await User.findOne({ phone });
+    let identifier: string;
+    let identifierType: "phone" | "email";
+    let channel: "sms" | "email";
+    let masked: string;
+    let codeHash: string | null = null;
 
-    if (purpose === "register") {
-      if (!name?.trim()) return jsonError("Name is required");
-      const role = normalizeRole(rawRole ?? "");
-      if (!role || role === "admin" || (role !== "job_seeker" && role !== "recruiter")) {
-        return jsonError("Invalid account type");
-      }
-      if (existing) {
-        return jsonError("This mobile number is already registered. Try signing in.", 409);
-      }
-    } else if (!existing) {
-      return jsonError(
-        "No account with this mobile number. Please register first.",
-        400
-      );
+    if (user.phone) {
+      const dispatched = await dispatchOtp(user.phone);
+      codeHash = dispatched.codeHash;
+      identifier = user.phone;
+      identifierType = "phone";
+      channel = "sms";
+      masked = maskPhone(user.phone);
+    } else {
+      const dispatched = await dispatchEmailOtp(user.email);
+      codeHash = dispatched.codeHash;
+      identifier = user.email;
+      identifierType = "email";
+      channel = "email";
+      masked = maskEmail(user.email);
     }
 
-    const { codeHash } = await dispatchOtp(phone);
-
-    await OtpSession.deleteMany({ phone, purpose });
-
+    await OtpSession.deleteMany({ identifier, purpose: "login" });
     await OtpSession.create({
-      phone,
+      identifier,
+      identifierType,
+      email: user.email,
+      phone: user.phone ?? undefined,
       codeHash,
-      purpose,
-      name: purpose === "register" ? name?.trim() : undefined,
-      role: purpose === "register" ? normalizeRole(rawRole ?? "") : undefined,
+      purpose: "login",
       expiresAt: new Date(Date.now() + otpTtlMs()),
     });
 
     return jsonOk({
       ok: true,
-      message: "OTP sent to your mobile",
+      identifier,
+      channel,
+      masked,
+      message:
+        channel === "sms"
+          ? "OTP sent to your mobile"
+          : "Enter the verification code sent to your email",
       expiresInSeconds: Math.floor(otpTtlMs() / 1000),
     });
   } catch (e) {

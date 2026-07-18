@@ -5,7 +5,10 @@ import { jsonOk } from "@/lib/api-helpers";
 import { normalizeRole } from "@/lib/roles";
 import { toPublicUser } from "@/lib/user-public";
 
-export function issueAuthResponse(user: UserDocument) {
+export function issueAuthResponse(
+  user: UserDocument,
+  extras?: Record<string, unknown>
+) {
   const role = normalizeRole(String(user.role)) ?? "job_seeker";
   const token = signToken({
     sub: user._id.toString(),
@@ -16,6 +19,7 @@ export function issueAuthResponse(user: UserDocument) {
   const res = jsonOk({
     user: toPublicUser(user),
     token,
+    ...extras,
   });
   res.cookies.set(AUTH_COOKIE, token, {
     httpOnly: true,

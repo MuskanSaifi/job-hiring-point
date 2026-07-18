@@ -87,3 +87,57 @@ export function EmptyState({ message }: { message: string }) {
     </p>
   );
 }
+
+/** Shared dashboard form control — always light, readable on dark OS theme */
+export const dashboardInput =
+  "mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-light focus:outline-none focus:ring-2 focus:ring-brand-light/20";
+
+export const dashboardInputInline =
+  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-light focus:outline-none focus:ring-2 focus:ring-brand-light/20";
+
+/** @deprecated use dashboardInput */
+export const adminInput = dashboardInput;
+
+export const adminCard =
+  "admin-card rounded-xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm";
+
+export const adminListItem =
+  "admin-list-item flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm";
+
+export const adminBtnPrimary =
+  "rounded-lg bg-brand-light px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand disabled:opacity-50";
+
+export const adminBtnPrimaryLg =
+  "rounded-lg bg-brand-light px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand disabled:opacity-50";
+
+export const adminBtnSuccess =
+  "rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700";
+
+export const adminBtnDanger =
+  "rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700";
+
+export const adminBtnGhost =
+  "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50";
+
+export const adminBtnLink =
+  "text-xs font-semibold text-brand-light hover:text-brand hover:underline";
+
+export function StatusBadge({ status }: { status: string }) {
+  const s = status.toLowerCase();
+  const tone =
+    s === "published" || s === "paid" || s === "approved"
+      ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+      : s === "pending_review" || s === "created"
+        ? "bg-amber-50 text-amber-800 ring-amber-200"
+        : s === "rejected" || s === "failed" || s === "closed"
+          ? "bg-red-50 text-red-700 ring-red-200"
+          : "bg-slate-100 text-slate-600 ring-slate-200";
+
+  return (
+    <span
+      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ring-1 ring-inset ${tone}`}
+    >
+      {status.replace(/_/g, " ")}
+    </span>
+  );
+}

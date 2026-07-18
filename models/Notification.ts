@@ -15,6 +15,7 @@ const notificationSchema = new Schema(
       enum: [
         "application_received",
         "application_status",
+        "chat_message",
         "payment",
         "system",
       ] satisfies NotificationType[],

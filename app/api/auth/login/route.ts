@@ -6,6 +6,7 @@ import { AUTH_COOKIE } from "@/lib/constants";
 import { jsonError, jsonOk } from "@/lib/api-helpers";
 import { normalizeRole } from "@/lib/roles";
 import { issueAuthResponse } from "@/lib/auth-response";
+import { canUseEmailPasswordLogin } from "@/services/admin-quick-create.service";
 
 /** Email/password login — admin accounts only (web /login/admin). */
 export async function POST(req: Request) {
@@ -33,9 +34,9 @@ export async function POST(req: Request) {
 
     const role = normalizeRole(String(user.role)) ?? "job_seeker";
 
-    if (role !== "admin") {
+    if (role !== "admin" && !canUseEmailPasswordLogin(user)) {
       return jsonError(
-        "Email and password sign-in is for admin accounts only. Please use mobile OTP.",
+        "This account uses mobile OTP sign-in. Please use your phone number on the login page.",
         403
       );
     }

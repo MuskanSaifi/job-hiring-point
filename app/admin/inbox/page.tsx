@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
+import { adminCard, PageHeader } from "@/components/dashboard/DashboardUI";
 
 type InboxItem = {
   _id: string;
@@ -37,13 +38,13 @@ export default function AdminInboxPage() {
   }, []);
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Inbox</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        Contact messages, grievances, leads, and newsletter subscribers.
-      </p>
+    <div className="space-y-6">
+      <PageHeader
+        title="Inbox"
+        description="Contact messages, grievances, leads, and newsletter subscribers."
+      />
 
-      <p className="mt-6 text-sm font-semibold text-brand">
+      <p className="rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand">
         Newsletter subscribers: {newsletterCount}
       </p>
 
@@ -89,10 +90,7 @@ function Section({
       <h2 className="text-lg font-bold text-slate-900">{title}</h2>
       <ul className="mt-3 flex flex-col gap-3">
         {items.map((item) => (
-          <li
-            key={item._id}
-            className="rounded-xl border border-slate-200 bg-white p-4 text-sm"
-          >
+          <li key={item._id} className={adminCard}>
             {render(item)}
             <p className="mt-2 text-xs text-slate-400">
               {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}

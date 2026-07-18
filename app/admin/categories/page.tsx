@@ -2,6 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { appConfirm } from "@/components/ui/AppAlert";
+import {
+  adminBtnGhost,
+  adminBtnLink,
+  adminBtnPrimaryLg,
+  adminInput,
+  adminListItem,
+  PageHeader,
+} from "@/components/dashboard/DashboardUI";
 
 type Category = {
   _id: string;
@@ -127,7 +136,12 @@ export default function AdminCategoriesPage() {
   }
 
   async function remove(id: string) {
-    if (!window.confirm("Delete this category?")) return;
+    const confirmed = await appConfirm(
+      "Delete category",
+      "Delete this category?",
+      { confirmText: "Delete", destructive: true }
+    );
+    if (!confirmed) return;
     const res = await fetch(`/api/categories/${id}`, {
       method: "DELETE",
       credentials: "include",
@@ -162,42 +176,40 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <div className="space-y-10">
-      <div>
-        <h1 className="text-2xl font-bold">Categories</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Manage homepage categories. Icons and banners use Cloudinary.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader
+        title="Categories"
+        description="Manage homepage categories. Icons and banners use Cloudinary."
+      />
 
       <div className="grid gap-10 lg:grid-cols-2">
         <form
           onSubmit={onSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          className="admin-card rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
         >
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-lg font-semibold text-slate-900">
             {editing ? "Edit category" : "New category"}
           </h2>
           <div className="mt-4 flex flex-col gap-3">
-            <label className="text-sm">
+            <label className="text-sm text-slate-700">
               <span className="font-medium">Name *</span>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
+                className={adminInput}
               />
             </label>
-            <label className="text-sm">
+            <label className="text-sm text-slate-700">
               <span className="font-medium">Slug (optional)</span>
               <input
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="auto from name"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
+                className={adminInput}
               />
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm text-slate-700">
               <input
                 type="checkbox"
                 checked={isFeatured}
@@ -249,19 +261,11 @@ export default function AdminCategoriesPage() {
             </div>
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-            >
+            <button type="submit" disabled={saving} className={adminBtnPrimaryLg}>
               {saving ? "Saving…" : editing ? "Update" : "Create"}
             </button>
             {editing && (
-              <button
-                type="button"
-                onClick={openCreate}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm dark:border-slate-600"
-              >
+              <button type="button" onClick={openCreate} className={adminBtnGhost}>
                 Cancel edit
               </button>
             )}
@@ -270,18 +274,15 @@ export default function AdminCategoriesPage() {
 
         <ul className="flex flex-col gap-2">
           {list.map((c) => (
-            <li
-              key={c._id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-900"
-            >
+            <li key={c._id} className={adminListItem}>
               <div>
-                <span className="font-semibold">{c.name}</span>
+                <span className="font-semibold text-slate-900">{c.name}</span>
                 <span className="ml-2 text-slate-500">/{c.slug}</span>
-                <span className="ml-2 text-xs text-blue-600">
+                <span className="ml-2 text-xs font-semibold text-brand-light">
                   {c.jobCount} jobs (live)
                 </span>
                 {c.isFeatured && (
-                  <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs text-amber-800">
+                  <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs font-semibold text-amber-800">
                     Featured
                   </span>
                 )}
@@ -290,21 +291,17 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => void toggleFeatured(c)}
-                  className="text-xs text-blue-600 hover:underline"
+                  className={adminBtnLink}
                 >
                   Toggle featured
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(c)}
-                  className="text-xs text-slate-600 hover:underline"
-                >
+                <button type="button" onClick={() => openEdit(c)} className={adminBtnLink}>
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => void remove(c._id)}
-                  className="text-xs text-red-600 hover:underline"
+                  className={`${adminBtnLink} !text-red-600`}
                 >
                   Delete
                 </button>

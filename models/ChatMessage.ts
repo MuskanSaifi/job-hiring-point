@@ -14,6 +14,7 @@ const chatMessageSchema = new Schema(
 
 chatMessageSchema.index({ jobId: 1, createdAt: -1 });
 chatMessageSchema.index({ jobId: 1, fromUserId: 1, toUserId: 1, createdAt: 1 });
+chatMessageSchema.index({ toUserId: 1, readAt: 1 });
 
 export const ChatMessage =
   models.ChatMessage || model("ChatMessage", chatMessageSchema);

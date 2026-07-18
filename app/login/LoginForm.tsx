@@ -6,7 +6,8 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authStore";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { PhoneOtpAuth } from "@/components/auth/PhoneOtpAuth";
+import { IdentityOtpAuth } from "@/components/auth/IdentityOtpAuth";
+import { EmailPasswordAuth } from "@/components/auth/EmailPasswordAuth";
 import { RoleSelector } from "@/components/auth/RoleSelector";
 import {
   loginUrl,
@@ -56,12 +57,12 @@ export function LoginForm({ defaultRole }: LoginFormProps = {}) {
     <AuthShell
       role={role}
       title="Sign in"
-      subtitle={`Enter your mobile number — we'll send a one-time OTP to sign in as ${roleLabel(role).toLowerCase()}.`}
+      subtitle={`Sign in with email or mobile — OTP verification for ${roleLabel(role).toLowerCase()} accounts.`}
       footer={
         <>
           New to Job Hiring Point?{" "}
           <Link href={registerHref} className="font-semibold text-brand-light hover:underline">
-            Register with mobile
+            Register free
           </Link>
         </>
       }
@@ -74,13 +75,40 @@ export function LoginForm({ defaultRole }: LoginFormProps = {}) {
           <RoleSelector value={role} onChange={switchRole} />
         </div>
 
-        <PhoneOtpAuth
+        <IdentityOtpAuth
           purpose="login"
           role={role}
-          onRoleMismatch={(actual) => {
-            toast.error(`This number is registered as ${roleLabel(actual)}`);
-            if (actual !== role) switchRole(actual);
+          onSuccess={(user) => {
+            setUser(user);
+            if (user.role !== role) {
+              toast.success(
+                `Signed in as ${roleLabel(user.role)}. Change account type anytime in Settings.`
+              );
+            } else {
+              toast.success(`Welcome back, ${user.name.split(" ")[0]}!`);
+            }
+            router.push(resolvePostAuthPath(user.role, redirect, "login"));
           }}
+        />
+
+        <p className="text-center text-xs text-slate-500">
+          <Link href="/forgot-password" className="font-semibold text-brand-light hover:underline">
+            Forgot password?
+          </Link>
+          {" · "}
+          Email-only accounts: use OTP above or reset password to sign in with email.
+        </p>
+
+        <div className="relative py-2">
+          <div className="absolute inset-0 flex items-center" aria-hidden>
+            <div className="w-full border-t border-slate-200" />
+          </div>
+          <p className="relative mx-auto w-fit bg-white px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            Or password login
+          </p>
+        </div>
+
+        <EmailPasswordAuth
           onSuccess={(user) => {
             setUser(user);
             toast.success(`Welcome back, ${user.name.split(" ")[0]}!`);
@@ -89,9 +117,15 @@ export function LoginForm({ defaultRole }: LoginFormProps = {}) {
         />
 
         <p className="text-center text-xs text-slate-500">
-          Dev test login: <span className="font-mono">9999999999</span> + OTP{" "}
-          <span className="font-mono">999999</span>
-          {" "}(run <span className="font-mono">npm run seed</span> in web folder first, or register once)
+          {process.env.NODE_ENV === "development" ? (
+            <>
+              Dev test login: <span className="font-mono">9999999999</span> + OTP{" "}
+              <span className="font-mono">999999</span> (run{" "}
+              <span className="font-mono">npm run seed</span> in web folder first)
+            </>
+          ) : (
+            "No phone on file? Check your email for the OTP code (server logs in dev)."
+          )}
         </p>
       </div>
     </AuthShell>

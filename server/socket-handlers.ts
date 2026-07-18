@@ -3,10 +3,13 @@ import { connectDB } from "@/lib/db";
 import { verifyToken } from "@/lib/jwt";
 import { AUTH_COOKIE } from "@/lib/constants";
 import { ChatMessage } from "@/models/ChatMessage";
+import { User } from "@/models/User";
+import { Job } from "@/models/Job";
 import {
   assertChatThreadAccess,
   chatThreadRoomId,
 } from "@/services/chat-access.service";
+import { createNotification } from "@/services/notifications.service";
 import type { UserRole } from "@/types";
 import { registerSocketServer } from "@/lib/socket-registry";
 
@@ -97,6 +100,24 @@ function registerConnection(io: Server, socket: Socket) {
         const room = chatThreadRoomId(jobId, data.userId, peerUserId);
         const plain = msg.toObject();
         io.to(room).emit("chat:message", { message: plain });
+
+        const [sender, job] = await Promise.all([
+          User.findById(data.userId).select("name").lean(),
+          Job.findById(jobId).select("title").lean(),
+        ]);
+        const preview = body.length > 80 ? `${body.slice(0, 77)}…` : body;
+        void createNotification({
+          userId: peerUserId,
+          message: `${sender?.name ?? "Someone"}: ${preview}`,
+          type: "chat_message",
+          meta: {
+            jobId,
+            peerUserId: data.userId,
+            fromUserId: data.userId,
+            jobTitle: job?.title,
+          },
+        }).catch(() => {});
+
         ack?.({ ok: true, message: plain });
       } catch (e) {
         console.error(e);

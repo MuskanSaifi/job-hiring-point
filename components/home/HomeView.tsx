@@ -57,7 +57,7 @@ const AVATARS = [
   "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=64&h=64&fit=crop",
 ];
 
-const HERO_IMAGE = "/assets/hero-woman.jpg";
+const HERO_IMAGE = "/assets/hero-woman.png";
 
 export function HomeView({
   categories,
@@ -127,16 +127,15 @@ export function HomeView({
                     className="absolute bottom-2 left-1/2 aspect-square w-full max-w-full -translate-x-1/2 rounded-full bg-brand-100/60"
                     aria-hidden
                   />
-                  <div className="relative z-10 h-full overflow-hidden rounded-[1.75rem] border border-brand-100/50 bg-brand-50 shadow-lg shadow-brand/10">
+                  <div className="relative z-10 h-full overflow-hidden rounded-[1.75rem] border border-brand-100/50 bg-white shadow-lg shadow-brand/10">
                     <Image
                       src={HERO_IMAGE}
-                      alt="Professional woman standing with documents"
+                      alt="Young professional with laptop ready for career opportunities"
                       fill
                       priority
-                      className="object-cover object-[center_15%]"
+                      className="object-contain object-bottom"
                       sizes="(max-width: 1024px) 90vw, 440px"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/40 via-transparent to-transparent" />
                   </div>
 
                   <div className="absolute -left-3 top-[6%] z-20 hidden rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">

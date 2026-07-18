@@ -16,6 +16,15 @@ export function notificationHref(
   if (type === "application_status" && applicationId && role === "job_seeker") {
     return "/seeker/applications";
   }
+  const peerUserId = (meta.peerUserId ?? meta.fromUserId) as string | undefined;
+  if (type === "chat_message" && jobId && peerUserId) {
+    if (role === "job_seeker") {
+      return `/seeker/messages/${jobId}/${peerUserId}`;
+    }
+    if (role === "recruiter") {
+      return `/recruiter/messages/${jobId}/${peerUserId}`;
+    }
+  }
   if (type === "payment" && role === "recruiter") {
     return "/recruiter/subscription";
   }

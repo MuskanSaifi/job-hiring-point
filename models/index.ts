@@ -18,3 +18,4 @@ import "./ContactMessage";
 import "./Grievance";
 import "./NewsletterSubscriber";
 import "./OtpSession";
+import "./RegistrationBypassSettings";

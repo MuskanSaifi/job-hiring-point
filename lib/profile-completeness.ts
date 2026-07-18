@@ -1,9 +1,9 @@
-type ProfileFields = {
+export type ProfileFields = {
   phone?: string;
   location?: string;
   headline?: string;
   skills?: string[];
-  experienceYears?: number;
+  experienceYears?: number | null;
   experienceSummary?: string;
   education?: { degree?: string; institution?: string }[];
   resumeUrl?: string;
@@ -19,6 +19,14 @@ const WEIGHTS = {
   education: 10,
   resume: 10,
 } as const;
+
+function hasValidEducation(education?: { degree?: string; institution?: string }[]) {
+  return (
+    education?.some(
+      (e) => !!e.degree?.trim() && !!e.institution?.trim()
+    ) ?? false
+  );
+}
 
 export function profileCompleteness(profile: ProfileFields | null | undefined) {
   if (!profile) return { percent: 0, missing: ["Complete your profile"] };
@@ -45,7 +53,7 @@ export function profileCompleteness(profile: ProfileFields | null | undefined) {
   if (profile.experienceSummary?.trim()) score += WEIGHTS.experienceSummary;
   else missing.push("Add experience summary");
 
-  if (profile.education?.length) score += WEIGHTS.education;
+  if (hasValidEducation(profile.education)) score += WEIGHTS.education;
   else missing.push("Add education");
 
   if (profile.resumeUrl?.trim()) score += WEIGHTS.resume;

@@ -91,3 +91,66 @@ body {
 ::selection {
   background: color-mix(in srgb, var(--brand-light) 30%, white);
 }
+
+/* Dashboard & admin stay light even when OS uses dark mode */
+@media (prefers-color-scheme: dark) {
+  .admin-shell,
+  .dashboard-shell {
+    color-scheme: light;
+    background-color: #eef2f8;
+    color: #0f172a;
+  }
+
+  .admin-shell .admin-card,
+  .admin-shell .admin-list-item,
+  .admin-shell section.rounded-2xl.border,
+  .admin-shell form.rounded-2xl.border,
+  .dashboard-shell .rounded-xl.border,
+  .dashboard-shell .rounded-2xl.border,
+  .dashboard-shell form {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+
+  .admin-shell input:not([type="checkbox"]):not([type="file"]),
+  .admin-shell select,
+  .admin-shell textarea,
+  .dashboard-shell input:not([type="checkbox"]):not([type="file"]),
+  .dashboard-shell select,
+  .dashboard-shell textarea {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .admin-shell h1,
+  .admin-shell h2,
+  .admin-shell h3,
+  .admin-shell p,
+  .admin-shell span,
+  .admin-shell label,
+  .dashboard-shell h1,
+  .dashboard-shell h2,
+  .dashboard-shell h3,
+  .dashboard-shell p,
+  .dashboard-shell span,
+  .dashboard-shell label {
+    color: inherit;
+  }
+
+  .admin-shell .text-slate-500,
+  .dashboard-shell .text-slate-500 {
+    color: #64748b !important;
+  }
+
+  .admin-shell .text-slate-600,
+  .dashboard-shell .text-slate-600 {
+    color: #475569 !important;
+  }
+
+  .admin-shell .text-slate-900,
+  .dashboard-shell .text-slate-900 {
+    color: #0f172a !important;
+  }
+}

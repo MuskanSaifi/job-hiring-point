@@ -2,6 +2,16 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { appPrompt } from "@/components/ui/AppAlert";
+import {
+  adminBtnDanger,
+  adminBtnGhost,
+  adminBtnSuccess,
+  adminCard,
+  EmptyState,
+  PageHeader,
+  StatusBadge,
+} from "@/components/dashboard/DashboardUI";
 
 export default function AdminJobsPage() {
   const [jobs, setJobs] = useState<
@@ -44,47 +54,61 @@ export default function AdminJobsPage() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Job moderation</h1>
-      <ul className="mt-6 flex flex-col gap-3">
-        {jobs.map((j) => (
-          <li
-            key={j._id}
-            className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-          >
-            <p className="font-semibold">{j.title}</p>
-            <p className="text-xs text-slate-500">
-              {j.recruiterId?.email} · {j.status}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => void moderate(j._id, "approve")}
-                className="rounded bg-green-600 px-2 py-1 text-xs text-white"
-              >
-                Approve
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const note = window.prompt("Rejection note?");
-                  void moderate(j._id, "reject", note || undefined);
-                }}
-                className="rounded bg-red-600 px-2 py-1 text-xs text-white"
-              >
-                Reject
-              </button>
-              <button
-                type="button"
-                onClick={() => void moderate(j._id, "close")}
-                className="rounded border border-slate-300 px-2 py-1 text-xs dark:border-slate-600"
-              >
-                Close
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-6">
+      <PageHeader
+        title="Job moderation"
+        description="Review, approve, or reject job posts from recruiters."
+      />
+
+      {jobs.length === 0 ? (
+        <EmptyState message="No jobs to moderate right now." />
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {jobs.map((j) => (
+            <li key={j._id} className={adminCard}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-semibold text-slate-900">{j.title}</p>
+                  <p className="mt-1 text-xs text-slate-500">{j.recruiterId?.email}</p>
+                </div>
+                <StatusBadge status={j.status} />
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void moderate(j._id, "approve")}
+                  className={adminBtnSuccess}
+                >
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void (async () => {
+                      const note = await appPrompt(
+                        "Reject job",
+                        "Add a rejection note for the recruiter (optional)."
+                      );
+                      if (note === null) return;
+                      void moderate(j._id, "reject", note || undefined);
+                    })();
+                  }}
+                  className={adminBtnDanger}
+                >
+                  Reject
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void moderate(j._id, "close")}
+                  className={adminBtnGhost}
+                >
+                  Close
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

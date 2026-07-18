@@ -1,6 +1,8 @@
 import { connectDB } from "@/lib/db";
 import { requireAuth, jsonError, jsonOk } from "@/lib/api-helpers";
+import { parseJsonBody, recruiterCompanyUpdateSchema } from "@/lib/validation/request";
 import { Company } from "@/models/Company";
+import { normalizeWebsite } from "@/lib/website";
 
 export async function GET() {
   const { session, error } = await requireAuth(["recruiter"]);
@@ -15,12 +17,19 @@ export async function POST(req: Request) {
   const { session, error } = await requireAuth(["recruiter"]);
   if (error) return error;
 
-  const body = await req.json();
-  const { name, description, website, industry, companySize, logoUrl } =
-    body as Record<string, string | undefined>;
+  const parsed = await parseJsonBody(req, recruiterCompanyUpdateSchema);
+  if (!parsed.ok) return parsed.response;
 
-  if (!name?.trim()) {
-    return jsonError("Company name is required");
+  const { name, description, website, industry, companySize, logoUrl } = parsed.data;
+
+  let normalizedWebsite: string | undefined;
+  const rawWebsite = website?.trim() ?? "";
+  if (rawWebsite) {
+    const normalized = normalizeWebsite(rawWebsite);
+    if (!normalized) {
+      return jsonError("Enter a valid company website (e.g. https://company.com)");
+    }
+    normalizedWebsite = normalized;
   }
 
   await connectDB();
@@ -29,14 +38,14 @@ export async function POST(req: Request) {
     {
       $set: {
         name: name.trim(),
-        description: description ?? "",
-        website: website ?? "",
-        industry: industry ?? "",
-        companySize: companySize ?? "",
-        logoUrl: logoUrl ?? "",
+        description: description?.trim() ?? "",
+        website: normalizedWebsite ?? "",
+        industry: industry?.trim() ?? "",
+        companySize: companySize?.trim() ?? "",
+        logoUrl: logoUrl?.trim() ?? "",
       },
     },
-    { new: true, upsert: true, setDefaultsOnInsert: true }
+    { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true }
   ).lean();
 
   return jsonOk({ company });

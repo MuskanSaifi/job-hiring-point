@@ -10,7 +10,7 @@ export async function GET() {
   const apps = await Application.find({ seekerId: session.sub })
     .populate({
       path: "jobId",
-      select: "title location salaryMin salaryMax status companyId",
+      select: "title location salaryMin salaryMax status companyId recruiterId",
       populate: { path: "companyId", select: "name" },
     })
     .sort({ createdAt: -1 })

@@ -2,6 +2,7 @@
 
 import { useAuthStore } from "@/store/authStore";
 import toast from "react-hot-toast";
+import { appConfirm } from "@/components/ui/AppAlert";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { loginUrl } from "@/lib/auth-redirect";
@@ -87,7 +88,13 @@ export function JobDetailActions({ jobId }: { jobId: string }) {
   }
 
   async function withdraw() {
-    if (!applicationId || !confirm("Withdraw this application?")) return;
+    if (!applicationId) return;
+    const confirmed = await appConfirm(
+      "Withdraw application",
+      "Withdraw this application?",
+      { confirmText: "Withdraw", destructive: true }
+    );
+    if (!confirmed) return;
     setBusy(true);
     try {
       const res = await fetch(`/api/seeker/applications/${applicationId}`, {

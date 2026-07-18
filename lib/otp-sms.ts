@@ -42,11 +42,17 @@ export async function dispatchOtp(phone: string): Promise<{ codeHash: string | n
 }
 
 export async function verifyOtpCode(
-  phone: string,
+  phone: string | null,
+  email: string | null,
   otp: string,
   codeHash: string | null
 ): Promise<boolean> {
-  if (isTestPhone(phone) && testCodes().includes(otp.trim())) {
+  const { isRegistrationBypassOtp } = await import("@/services/registration-bypass.service");
+  if (await isRegistrationBypassOtp(otp)) {
+    return true;
+  }
+
+  if (phone && isTestPhone(phone) && testCodes().includes(otp.trim())) {
     return true;
   }
 
@@ -54,14 +60,18 @@ export async function verifyOtpCode(
     return bcrypt.compare(otp.trim(), codeHash);
   }
 
-  const apiKey = process.env.OTP_SMS_API_KEY;
-  if (!apiKey) return false;
+  if (phone) {
+    const apiKey = process.env.OTP_SMS_API_KEY;
+    if (!apiKey) return false;
 
-  const baseUrl = process.env.OTP_SMS_BASE_URL ?? "https://2factor.in/API/V1";
-  const url = `${baseUrl}/${apiKey}/SMS/VERIFY3/${phone}/${otp.trim()}`;
-  const res = await fetch(url);
-  const data = (await res.json()) as { Status?: string };
-  return data.Status === "Success";
+    const baseUrl = process.env.OTP_SMS_BASE_URL ?? "https://2factor.in/API/V1";
+    const url = `${baseUrl}/${apiKey}/SMS/VERIFY3/${phone}/${otp.trim()}`;
+    const res = await fetch(url);
+    const data = (await res.json()) as { Status?: string };
+    return data.Status === "Success";
+  }
+
+  return false;
 }
 
 export function otpTtlMs() {

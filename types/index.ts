@@ -7,6 +7,7 @@ export type PaymentPurchaseKind = "subscription" | "featured_job" | "legacy";
 export type NotificationType =
   | "application_received"
   | "application_status"
+  | "chat_message"
   | "payment"
   | "system";
 

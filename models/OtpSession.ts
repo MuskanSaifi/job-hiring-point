@@ -2,11 +2,16 @@ import mongoose, { Schema, type InferSchemaType, models, model } from "mongoose"
 
 const otpSessionSchema = new Schema(
   {
-    phone: { type: String, required: true, index: true },
+    /** Normalized phone or email — used for verify lookup */
+    identifier: { type: String, required: true, index: true },
+    identifierType: { type: String, enum: ["phone", "email"], required: true },
+    email: { type: String },
+    phone: { type: String },
     codeHash: { type: String, default: null },
     purpose: { type: String, enum: ["register", "login"], required: true },
     name: { type: String },
     role: { type: String },
+    companyWebsite: { type: String },
     attempts: { type: Number, default: 0 },
     expiresAt: { type: Date, required: true },
   },

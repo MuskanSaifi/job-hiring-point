@@ -10,6 +10,9 @@ import { parseJsonBody, chatPostBodySchema } from "@/lib/validation/request";
 import { getSocketServer } from "@/lib/socket-registry";
 import { jsonList, buildPaginationMeta } from "@/lib/api-response";
 import { paginationQuerySchema } from "@/lib/validation/request";
+import { User } from "@/models/User";
+import { Job } from "@/models/Job";
+import { createNotification } from "@/services/notifications.service";
 
 export async function GET(req: Request) {
   const { session, error } = await requireAuth([
@@ -148,6 +151,24 @@ export async function POST(req: Request) {
     const room = chatThreadRoomId(jobId, session.sub, toUserId);
     io.to(room).emit("chat:message", { message: plain });
   }
+
+  const [sender, job] = await Promise.all([
+    User.findById(session.sub).select("name").lean(),
+    Job.findById(jobId).select("title").lean(),
+  ]);
+  const preview =
+    text.length > 80 ? `${text.slice(0, 77)}…` : text;
+  void createNotification({
+    userId: toUserId,
+    message: `${sender?.name ?? "Someone"}: ${preview}`,
+    type: "chat_message",
+    meta: {
+      jobId,
+      peerUserId: session.sub,
+      fromUserId: session.sub,
+      jobTitle: job?.title,
+    },
+  }).catch(() => {});
 
   return jsonOk({ message: plain });
 }
