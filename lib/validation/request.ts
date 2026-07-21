@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-helpers";
+import { otpDigitPattern, otpValidationMessage } from "@/lib/otp-config";
 import { normalizePhone } from "@/lib/phone";
 
 export function zodErrorMessage(err: z.ZodError): string {
@@ -99,7 +100,7 @@ export const otpVerifySchema = z.object({
   ),
   otp: z.preprocess(
     (val) => (typeof val === "string" ? val : String(val ?? "")).replace(/\D/g, ""),
-    z.string().regex(/^\d{6}$/, "Enter the 6-digit OTP")
+    z.string().regex(otpDigitPattern(), otpValidationMessage())
   ),
   purpose: z.enum(["register", "login"]),
   expectedRole: z.enum(["job_seeker", "recruiter"]).optional(),

@@ -4,6 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { Field, PrimaryButton, TextInput } from "@/components/ui/fields";
 import type { UserRole } from "@/types";
 
+import {
+  isCompleteOtp,
+  normalizeOtpInput,
+  OTP_LENGTH,
+  OTP_PLACEHOLDER,
+  otpFieldLabel,
+  otpValidationMessage,
+} from "@/lib/otp-config";
 import { isValidWebsiteInput } from "@/lib/website";
 
 type AuthUser = {
@@ -303,28 +311,28 @@ export function IdentityOtpAuth({
             </>
           ) : (
             <>
-              Enter the 6-digit code sent to{" "}
+              Enter the {OTP_LENGTH}-digit code sent to{" "}
               <span className="font-semibold text-brand">{masked}</span>
             </>
           )}
         </p>
 
-        <Field label="6-digit OTP" required>
+        <Field label={otpFieldLabel()} required>
           <TextInput
             ref={otpRef}
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
-            placeholder="• • • • • •"
+            maxLength={OTP_LENGTH}
+            placeholder={OTP_PLACEHOLDER}
             value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            onChange={(e) => setOtp(normalizeOtpInput(e.target.value))}
             className="text-center text-lg tracking-[0.4em] font-mono"
           />
         </Field>
 
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
-        <PrimaryButton type="submit" disabled={loading || otp.length !== 6}>
+        <PrimaryButton type="submit" disabled={loading || !isCompleteOtp(otp)}>
           {loading ? "Verifying…" : "Verify & sign in"}
         </PrimaryButton>
 
@@ -361,22 +369,22 @@ export function IdentityOtpAuth({
           <span className="font-semibold text-brand">{masked}</span>
         </p>
 
-        <Field label="6-digit OTP" required>
+        <Field label={otpFieldLabel()} required>
           <TextInput
             ref={otpRef}
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
-            placeholder="• • • • • •"
+            maxLength={OTP_LENGTH}
+            placeholder={OTP_PLACEHOLDER}
             value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            onChange={(e) => setOtp(normalizeOtpInput(e.target.value))}
             className="text-center text-lg tracking-[0.4em] font-mono"
           />
         </Field>
 
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
-        <PrimaryButton type="submit" disabled={loading || otp.length !== 6}>
+        <PrimaryButton type="submit" disabled={loading || !isCompleteOtp(otp)}>
           {loading ? "Verifying…" : "Verify & create account"}
         </PrimaryButton>
 

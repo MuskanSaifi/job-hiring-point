@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { OTP_LENGTH } from "@/lib/otp-config";
 import { normalizePhone } from "@/lib/phone";
 
 function testCodes(): string[] {
@@ -13,7 +14,9 @@ function isTestPhone(phone: string) {
 }
 
 function generateCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  const min = 10 ** (OTP_LENGTH - 1);
+  const max = 10 ** OTP_LENGTH - 1;
+  return String(Math.floor(min + Math.random() * (max - min + 1)));
 }
 
 export async function dispatchOtp(phone: string): Promise<{ codeHash: string | null }> {
