@@ -56,6 +56,7 @@ const SECTIONS = [
       { label: "Refund policy", href: "/refund-policy" },
       { label: "Security", href: "/security" },
       { label: "Grievance redressal", href: "/grievance" },
+      { label: "Delete account", href: "/delete-account" },
       { label: "Accessibility", href: "/accessibility" },
     ],
   },

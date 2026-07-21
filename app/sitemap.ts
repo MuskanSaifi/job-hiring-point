@@ -35,6 +35,7 @@ const STATIC_ROUTES = [
   "/refund-policy",
   "/security",
   "/grievance",
+  "/delete-account",
   "/accessibility",
   "/site-map",
   "/forgot-password",
