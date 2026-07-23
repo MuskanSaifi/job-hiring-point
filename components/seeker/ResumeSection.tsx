@@ -8,6 +8,7 @@ import type { ParsedResumeFields } from "@/lib/resume-parse";
 type ResumeSectionProps = {
   resumeFilename?: string;
   busy: boolean;
+  embedded?: boolean;
   onUpload: (file: File) => Promise<void>;
   onApplyFields: (fields: ParsedResumeFields, selected: Record<string, boolean>) => void;
 };
@@ -73,6 +74,7 @@ function defaultSelection(fields: ParsedResumeFields): Record<FieldKey, boolean>
 export function ResumeSection({
   resumeFilename,
   busy,
+  embedded,
   onUpload,
   onApplyFields,
 }: ResumeSectionProps) {
@@ -145,12 +147,21 @@ export function ResumeSection({
   }
 
   return (
-    <div className="mt-10 max-w-3xl">
-      <h2 className="text-lg font-semibold text-slate-900">Resume</h2>
-      <p className="mt-1 text-sm text-slate-500">
-        Upload PDF or Word (max 5 MB). Preview your file and auto-fill profile from resume
-        details.
-      </p>
+    <div className={embedded ? "" : "mt-10 max-w-3xl"}>
+      {!embedded ? (
+        <>
+          <h2 className="text-lg font-semibold text-slate-900">Resume</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Upload PDF or Word (max 5 MB). Preview your file and auto-fill profile from resume
+            details.
+          </p>
+        </>
+      ) : (
+        <p className="text-sm text-slate-500">
+          Upload PDF or Word (max 5 MB). Preview your file and auto-fill profile from resume
+          details.
+        </p>
+      )}
 
       <input
         type="file"
