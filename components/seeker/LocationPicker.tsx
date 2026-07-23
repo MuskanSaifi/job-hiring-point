@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
 import { MapPin } from "lucide-react";
 import { dashboardInput } from "@/components/dashboard/DashboardUI";
+import { POPULAR_LOCATIONS } from "@/lib/profile-form-options";
 import {
   COUNTRY_OPTIONS,
   DEFAULT_COUNTRY,
@@ -11,122 +11,117 @@ import {
   INDIA_STATE_NAMES,
   type LocationParts,
 } from "@/lib/profile-location";
+import { SearchableSelect } from "@/components/seeker/SearchableSelect";
 
 type Props = {
   value: LocationParts;
   onChange: (parts: LocationParts) => void;
 };
 
+/** Home address — city, state, country (not job preferences). */
 export function LocationPicker({ value, onChange }: Props) {
   const isIndia = value.country === DEFAULT_COUNTRY;
-  const cities = useMemo(
-    () => (value.state ? citiesForState(value.state) : []),
-    [value.state]
-  );
-
+  const cities = value.state ? citiesForState(value.state) : [];
   const preview = formatLocation(value);
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-      <div className="flex items-start gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-light">
-          <MapPin className="size-4" />
-        </div>
-        <div>
-          <p className="text-sm font-semibold text-slate-800">Where are you based?</p>
-          <p className="text-xs text-slate-500">Country defaults to India — pick state & city</p>
+    <div className="space-y-4 rounded-xl border border-slate-100 bg-slate-50/50 p-4">
+      <div>
+        <p className="text-sm font-semibold text-slate-800">Where you live</p>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Your city, state & country — job area preferences are separate below
+        </p>
+      </div>
+
+      <div>
+        <p className="mb-2 text-xs font-medium text-slate-500">Quick pick</p>
+        <div className="flex flex-wrap gap-2">
+          {POPULAR_LOCATIONS.filter((loc) => loc.parts.country === "India").map((loc) => {
+            const active = value.city === loc.parts.city && value.state === loc.parts.state;
+            return (
+              <button
+                key={loc.label}
+                type="button"
+                onClick={() => onChange(loc.parts)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? "border-brand bg-brand text-white"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-brand-light"
+                }`}
+              >
+                {loc.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <label className="block text-sm">
-        <span className="font-medium text-slate-700">Country</span>
-        <select
-          value={value.country}
-          onChange={(e) =>
-            onChange({
-              country: e.target.value,
-              state: "",
-              city: "",
-            })
-          }
-          className={dashboardInput}
-        >
-          {COUNTRY_OPTIONS.map((c) => (
-            <option key={c} value={c === "Other" ? "Other" : c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm sm:col-span-2">
+          <span className="font-medium text-slate-700">Country</span>
+          <select
+            value={value.country || DEFAULT_COUNTRY}
+            onChange={(e) => onChange({ country: e.target.value, state: "", city: "" })}
+            className={dashboardInput}
+          >
+            {COUNTRY_OPTIONS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
 
-      {isIndia ? (
-        <>
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">State / UT</span>
-            <select
+        {isIndia ? (
+          <>
+            <SearchableSelect
+              label="State / UT"
+              placeholder="Search state…"
               value={value.state}
-              onChange={(e) =>
-                onChange({
-                  ...value,
-                  state: e.target.value,
-                  city: "",
-                })
-              }
-              className={dashboardInput}
-            >
-              <option value="">Select state</option>
-              {INDIA_STATE_NAMES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">City</span>
-            <select
+              options={INDIA_STATE_NAMES}
+              onChange={(state) => onChange({ ...value, country: DEFAULT_COUNTRY, state, city: "" })}
+            />
+            <SearchableSelect
+              label="City"
+              placeholder={value.state ? "Search city…" : "Select state first"}
               value={value.city}
+              options={cities}
               disabled={!value.state}
-              onChange={(e) => onChange({ ...value, city: e.target.value })}
-              className={dashboardInput}
-            >
-              <option value="">{value.state ? "Select city" : "Select state first"}</option>
-              {cities.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
-        </>
-      ) : (
-        <>
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">State / Region</span>
-            <input
-              value={value.state}
-              onChange={(e) => onChange({ ...value, state: e.target.value })}
-              placeholder="State or region"
-              className={dashboardInput}
+              allowCustom
+              onChange={(city) => onChange({ ...value, country: DEFAULT_COUNTRY, city })}
             />
-          </label>
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">City</span>
-            <input
-              value={value.city}
-              onChange={(e) => onChange({ ...value, city: e.target.value })}
-              placeholder="City"
-              className={dashboardInput}
-            />
-          </label>
-        </>
-      )}
+          </>
+        ) : (
+          <>
+            <label className="block text-sm">
+              <span className="font-medium text-slate-700">State / Region</span>
+              <input
+                value={value.state}
+                onChange={(e) => onChange({ ...value, state: e.target.value })}
+                placeholder="State or region"
+                className={dashboardInput}
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="font-medium text-slate-700">City</span>
+              <input
+                value={value.city}
+                onChange={(e) => onChange({ ...value, city: e.target.value })}
+                placeholder="City"
+                className={dashboardInput}
+              />
+            </label>
+          </>
+        )}
+      </div>
 
       {preview ? (
-        <p className="rounded-lg bg-white px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200">
-          Saved as: <span className="font-semibold text-brand">{preview}</span>
-        </p>
+        <div className="flex items-center gap-2 text-sm text-emerald-800">
+          <MapPin className="size-4 shrink-0" />
+          <span>
+            Saved as: <strong>{preview}</strong>
+          </span>
+        </div>
       ) : null}
     </div>
   );

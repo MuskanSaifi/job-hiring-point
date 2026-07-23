@@ -41,7 +41,7 @@ export function profileCompleteness(profile: ProfileFields | null | undefined) {
   else missing.push("Add phone number");
 
   if (profile.location?.trim()) score += WEIGHTS.location;
-  else missing.push("Add location");
+  else missing.push("Add your address (city)");
 
   if (profile.skills?.length) score += WEIGHTS.skills;
   else missing.push("Add skills");

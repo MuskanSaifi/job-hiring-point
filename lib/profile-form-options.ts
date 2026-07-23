@@ -44,7 +44,34 @@ export const SKILL_OPTIONS = [
   "Project Management",
   "Machine Learning",
   "DevOps",
+  "Angular",
+  "Vue.js",
+  "Docker",
+  "Kubernetes",
+  "Power BI",
+  "Tally",
+  "GST",
+  "Digital Marketing",
+  "Graphic Design",
 ] as const;
+
+export const SKILL_GROUPS: Record<string, readonly string[]> = {
+  Technology: ["React", "JavaScript", "Python", "Java", "Node.js", "TypeScript", "AWS", "MongoDB", "DevOps", "Angular"],
+  Business: ["Sales", "Marketing", "Communication", "Project Management", "MS Office", "Accounting"],
+  Creative: ["Content Writing", "SEO", "UI/UX", "Graphic Design", "Digital Marketing"],
+  Other: ["Excel", "Customer Support", "Data Entry", "Tally", "GST", "Power BI"],
+};
+
+/** One-tap location shortcuts for India */
+export const POPULAR_LOCATIONS: { label: string; parts: { country: string; state: string; city: string } }[] = [
+  { label: "Bangalore", parts: { country: "India", state: "Karnataka", city: "Bangalore" } },
+  { label: "Mumbai", parts: { country: "India", state: "Maharashtra", city: "Mumbai" } },
+  { label: "Delhi NCR", parts: { country: "India", state: "Delhi", city: "Delhi NCR" } },
+  { label: "Hyderabad", parts: { country: "India", state: "Telangana", city: "Hyderabad" } },
+  { label: "Pune", parts: { country: "India", state: "Maharashtra", city: "Pune" } },
+  { label: "Chennai", parts: { country: "India", state: "Tamil Nadu", city: "Chennai" } },
+  { label: "Remote", parts: { country: "India", state: "Remote", city: "Remote / Work from home" } },
+];
 
 export const EXPERIENCE_OPTIONS = [
   { label: "Fresher", value: 0 },

@@ -9,6 +9,23 @@ const educationSchema = new Schema(
   { _id: false }
 );
 
+const jobPreferencesSchema = new Schema(
+  {
+    preferredJobTypes: [{ type: String }],
+    preferredWorkModes: [{ type: String }],
+    preferredLocations: [{ type: String }],
+    preferredIndustries: [{ type: String }],
+    preferredRoles: [{ type: String }],
+    expectedSalaryMin: { type: Number, default: null },
+    expectedSalaryMax: { type: Number, default: null },
+    openToRelocate: { type: Boolean, default: false },
+    noticePeriod: { type: String, default: "" },
+    employmentStatus: { type: String, default: "" },
+    shiftPreferences: [{ type: String }],
+  },
+  { _id: false }
+);
+
 const jobSeekerProfileSchema = new Schema(
   {
     userId: {
@@ -18,7 +35,10 @@ const jobSeekerProfileSchema = new Schema(
       unique: true,
     },
     phone: { type: String },
+    /** Current residence: city, state, country (where you live) */
     location: { type: String },
+    /** Optional street, area, landmark, pincode */
+    addressLine: { type: String },
     headline: { type: String },
     skills: [{ type: String }],
     experienceYears: { type: Number },
@@ -28,6 +48,7 @@ const jobSeekerProfileSchema = new Schema(
     resumePublicId: { type: String },
     /** Original upload name (e.g. My_CV.pdf) for correct download headers */
     resumeFilename: { type: String },
+    jobPreferences: { type: jobPreferencesSchema, default: () => ({}) },
   },
   { timestamps: true }
 );

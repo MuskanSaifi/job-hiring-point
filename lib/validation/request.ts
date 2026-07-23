@@ -116,15 +116,44 @@ const educationEntrySchema = z.object({
   year: z.coerce.number().int().min(1950).max(2100).optional(),
 });
 
+const jobPreferencesUpdateSchema = z
+  .object({
+    preferredJobTypes: z
+      .array(z.enum(["full_time", "part_time", "contract", "internship", "remote"]))
+      .max(5)
+      .optional(),
+    preferredWorkModes: z.array(z.enum(["onsite", "hybrid", "remote"])).max(3).optional(),
+    preferredLocations: z.array(z.string().trim().max(100)).max(12).optional(),
+    preferredIndustries: z.array(z.string().trim().max(80)).max(10).optional(),
+    preferredRoles: z.array(z.string().trim().max(100)).max(8).optional(),
+    expectedSalaryMin: z.union([z.coerce.number().nonnegative(), z.null()]).optional(),
+    expectedSalaryMax: z.union([z.coerce.number().nonnegative(), z.null()]).optional(),
+    openToRelocate: z.boolean().optional(),
+    noticePeriod: z
+      .enum(["immediate", "15_days", "30_days", "60_days", "90_days", "serving_notice", ""])
+      .optional(),
+    employmentStatus: z.enum(["employed", "unemployed", "student", "freelancer", ""]).optional(),
+    shiftPreferences: z.array(z.enum(["day", "night", "flexible"])).max(3).optional(),
+  })
+  .refine(
+    (d) => {
+      if (d.expectedSalaryMin == null || d.expectedSalaryMax == null) return true;
+      return d.expectedSalaryMax >= d.expectedSalaryMin;
+    },
+    { message: "expectedSalaryMax must be >= expectedSalaryMin", path: ["expectedSalaryMax"] }
+  );
+
 export const seekerProfileUpdateSchema = z
   .object({
     phone: z.string().optional(),
     location: z.string().trim().max(200).optional(),
+    addressLine: z.string().trim().max(300).optional(),
     headline: z.string().trim().max(200).optional(),
     skills: z.union([z.array(z.string().trim().max(80)), z.string()]).optional(),
     experienceYears: z.union([z.coerce.number().min(0).max(60), z.null()]).optional(),
     experienceSummary: z.string().trim().max(5000).optional(),
     education: z.array(educationEntrySchema).max(10).optional(),
+    jobPreferences: jobPreferencesUpdateSchema.optional(),
   })
   .superRefine((data, ctx) => {
     if (data.phone !== undefined && data.phone.trim()) {

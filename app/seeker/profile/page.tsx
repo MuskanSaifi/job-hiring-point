@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import { CheckCircle2, UserCircle2 } from "lucide-react";
-import { MIN_APPLY_PERCENT } from "@/lib/profile-completeness";
+import {
+  CheckCircle2,
+  Sparkles,
+} from "lucide-react";
+import { MIN_APPLY_PERCENT, profileCompleteness } from "@/lib/profile-completeness";
+import {
+  EMPTY_JOB_PREFERENCES,
+  normalizeJobPreferences,
+  type JobPreferencesInput,
+} from "@/lib/job-preferences-options";
 import type { ParsedResumeFields } from "@/lib/resume-parse";
 import {
   DEGREE_OPTIONS,
@@ -11,20 +19,22 @@ import {
   graduationYears,
   HEADLINE_OPTIONS,
   INSTITUTION_OPTIONS,
-  SKILL_OPTIONS,
 } from "@/lib/profile-form-options";
 import {
   formatLocation,
   parseLocation,
   type LocationParts,
 } from "@/lib/profile-location";
-import { PageHeader, Panel, dashboardInput, dashboardInputInline } from "@/components/dashboard/DashboardUI";
+import { PageHeader, Panel, dashboardInput } from "@/components/dashboard/DashboardUI";
 import { LocationPicker } from "@/components/seeker/LocationPicker";
 import {
   ProfileChipSelect,
   ProfileMultiChipSelect,
   ProfileNumberChipSelect,
+  ProfileYearChipSelect,
 } from "@/components/seeker/ProfileChipSelect";
+import { ProfilePreviewCard } from "@/components/seeker/ProfilePreviewCard";
+import { JobPreferencesSection } from "@/components/seeker/JobPreferencesSection";
 import { ResumeSection } from "@/components/seeker/ResumeSection";
 
 type Edu = { degree: string; institution: string; year?: number };
@@ -32,6 +42,7 @@ type Edu = { degree: string; institution: string; year?: number };
 type ProfileState = {
   phone?: string;
   location?: string;
+  addressLine?: string;
   headline?: string;
   skills?: string[];
   experienceYears?: number | null;
@@ -39,7 +50,10 @@ type ProfileState = {
   education?: Edu[];
   resumeUrl?: string;
   resumeFilename?: string;
+  jobPreferences?: JobPreferencesInput;
 };
+
+const RECENT_YEARS = graduationYears(8);
 
 function emptyEducation(): Edu[] {
   return [{ degree: "", institution: "" }];
@@ -54,25 +68,56 @@ export default function SeekerProfilePage() {
     state: "",
     city: "",
   });
+  const [addressLine, setAddressLine] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
   const [experienceYears, setExperienceYears] = useState<number | null>(null);
   const [experienceSummary, setExperienceSummary] = useState("");
   const [showSummary, setShowSummary] = useState(false);
   const [education, setEducation] = useState<Edu[]>(emptyEducation());
-  const [completeness, setCompleteness] = useState({ percent: 0, missing: [] as string[] });
-  const [canApply, setCanApply] = useState(false);
+  const [jobPreferences, setJobPreferences] = useState<JobPreferencesInput>({
+    ...EMPTY_JOB_PREFERENCES,
+  });
+  const [savedCompleteness, setSavedCompleteness] = useState({ percent: 0, missing: [] as string[] });
+  const [savedCanApply, setSavedCanApply] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const livePreview = useMemo(() => {
+    const educationPayload = education.filter((e) => e.degree.trim() && e.institution.trim());
+    return profileCompleteness({
+      headline,
+      phone,
+      location: formatLocation(locationParts),
+      skills,
+      experienceYears,
+      experienceSummary,
+      education: educationPayload,
+      resumeUrl: profile?.resumeUrl,
+    });
+  }, [
+    headline,
+    phone,
+    locationParts,
+    skills,
+    experienceYears,
+    experienceSummary,
+    education,
+    profile?.resumeUrl,
+  ]);
+
+  const liveCanApply = livePreview.percent >= MIN_APPLY_PERCENT;
 
   function syncFormFromProfile(p: ProfileState) {
     setHeadline(p.headline ?? "");
     setPhone(p.phone ?? "");
     setLocationParts(parseLocation(p.location));
+    setAddressLine(p.addressLine ?? "");
     setSkills(p.skills ?? []);
     setExperienceYears(p.experienceYears != null ? p.experienceYears : null);
     setExperienceSummary(p.experienceSummary ?? "");
     setShowSummary(!!p.experienceSummary);
     setEducation(p.education?.length ? p.education : emptyEducation());
+    setJobPreferences(normalizeJobPreferences(p.jobPreferences));
   }
 
   useEffect(() => {
@@ -86,22 +131,24 @@ export default function SeekerProfilePage() {
         }
         setProfile(data.profile);
         syncFormFromProfile(data.profile);
-        setCompleteness(data.completeness ?? { percent: 0, missing: [] });
-        setCanApply(!!data.canApply?.allowed);
+        setSavedCompleteness(data.completeness ?? { percent: 0, missing: [] });
+        setSavedCanApply(!!data.canApply?.allowed);
       } catch {
         setLoadError("Could not load profile");
       }
     })();
   }, []);
 
+  function scrollTo(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function applyParsedFields(
     fields: ParsedResumeFields,
     selected: Record<string, boolean>
   ) {
     if (selected.phone && fields.phone) setPhone(fields.phone);
-    if (selected.location && fields.location) {
-      setLocationParts(parseLocation(fields.location));
-    }
+    if (selected.location && fields.location) setLocationParts(parseLocation(fields.location));
     if (selected.headline && fields.headline) setHeadline(fields.headline);
     if (selected.skills && fields.skills?.length) setSkills(fields.skills);
     if (selected.experienceYears && fields.experienceYears != null) {
@@ -111,32 +158,34 @@ export default function SeekerProfilePage() {
       setExperienceSummary(fields.experienceSummary);
       setShowSummary(true);
     }
-    if (selected.education && fields.education?.length) {
-      setEducation(fields.education);
-    }
+    if (selected.education && fields.education?.length) setEducation(fields.education);
   }
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!headline.trim()) {
-      toast.error("Select or enter your professional role");
+      toast.error("Select your role");
+      scrollTo("profile");
       return;
     }
 
     const location = formatLocation(locationParts);
     if (!location.trim()) {
-      toast.error("Select your country, state and city");
+      toast.error("Select your state and city (where you live)");
+      scrollTo("profile");
       return;
     }
 
     if (skills.length === 0) {
       toast.error("Add at least one skill");
+      scrollTo("profile");
       return;
     }
 
     if (experienceYears === null) {
-      toast.error("Select your years of experience");
+      toast.error("Select experience");
+      scrollTo("profile");
       return;
     }
 
@@ -151,7 +200,8 @@ export default function SeekerProfilePage() {
           ...(row.year ? { year: row.year } : {}),
         });
       } else if (degree || institution) {
-        toast.error("Each education entry needs both degree and institution");
+        toast.error("Add both degree and college");
+        scrollTo("profile");
         return;
       }
     }
@@ -159,18 +209,9 @@ export default function SeekerProfilePage() {
     const phoneDigits = phone.replace(/\D/g, "");
     if (phoneDigits.length > 0 && phoneDigits.length !== 10) {
       toast.error("Enter a valid 10-digit mobile number");
+      scrollTo("profile");
       return;
     }
-
-    const body = {
-      phone: phoneDigits,
-      location,
-      headline: headline.trim(),
-      skills,
-      experienceYears,
-      experienceSummary: experienceSummary.trim(),
-      education: educationPayload,
-    };
 
     setBusy(true);
     try {
@@ -178,7 +219,17 @@ export default function SeekerProfilePage() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          phone: phoneDigits,
+          location,
+          addressLine: addressLine.trim(),
+          headline: headline.trim(),
+          skills,
+          experienceYears,
+          experienceSummary: experienceSummary.trim(),
+          education: educationPayload,
+          jobPreferences,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -187,8 +238,8 @@ export default function SeekerProfilePage() {
       }
       setProfile(data.profile);
       syncFormFromProfile(data.profile);
-      setCompleteness(data.completeness ?? { percent: 0, missing: [] });
-      setCanApply(!!data.canApply?.allowed);
+      setSavedCompleteness(data.completeness ?? { percent: 0, missing: [] });
+      setSavedCanApply(!!data.canApply?.allowed);
       toast.success(
         data.canApply?.allowed
           ? "Profile saved — you can apply to jobs!"
@@ -218,10 +269,10 @@ export default function SeekerProfilePage() {
       const profileRes = await fetch("/api/seeker/profile", { credentials: "include" });
       const profileData = await profileRes.json();
       if (profileRes.ok) {
-        setCompleteness(profileData.completeness ?? { percent: 0, missing: [] });
-        setCanApply(!!profileData.canApply?.allowed);
+        setSavedCompleteness(profileData.completeness ?? { percent: 0, missing: [] });
+        setSavedCanApply(!!profileData.canApply?.allowed);
       }
-      toast.success("Resume uploaded — use Extract details to auto-fill");
+      toast.success("Resume uploaded — tap Extract details to auto-fill");
     } finally {
       setBusy(false);
     }
@@ -236,236 +287,189 @@ export default function SeekerProfilePage() {
   }
 
   if (!profile) {
-    return <p className="text-slate-500">Loading profile…</p>;
+    return (
+      <div className="animate-pulse space-y-6">
+        <div className="h-10 w-64 rounded-lg bg-slate-200" />
+        <div className="h-32 rounded-2xl bg-slate-200" />
+        <div className="h-96 rounded-2xl bg-slate-200" />
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Profile & resume"
-        description="Tap to select — country defaults to India. Complete at least 60% to apply."
+        title="Your profile"
+        description="Tap to fill — upload resume for auto-fill."
       />
 
       <div
-        className={`rounded-2xl border p-5 shadow-sm ${
-          canApply
-            ? "border-emerald-200 bg-emerald-50/60"
-            : "border-brand-100 bg-gradient-to-br from-brand-50 to-white"
+        className={`rounded-xl border px-4 py-3 ${
+          liveCanApply ? "border-emerald-200 bg-emerald-50/50" : "border-brand-100 bg-brand-50/40"
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            {canApply ? (
-              <CheckCircle2 className="size-8 text-emerald-600" />
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {liveCanApply ? (
+              <CheckCircle2 className="size-5 text-emerald-600" />
             ) : (
-              <UserCircle2 className="size-8 text-brand-light" />
+              <Sparkles className="size-5 text-brand-light" />
             )}
-            <div>
-              <p className="text-sm font-semibold text-slate-800">Profile completeness</p>
-              <p className="text-xs text-slate-500">
-                {canApply ? "Ready to apply" : `${MIN_APPLY_PERCENT}% needed to apply`}
-              </p>
-            </div>
+            <p className="text-sm font-semibold text-slate-800">
+              {liveCanApply ? "Ready to apply" : `${livePreview.percent}% complete`}
+            </p>
           </div>
-          <span className="text-3xl font-extrabold text-brand">{completeness.percent}%</span>
+          {!liveCanApply ? (
+            <p className="text-xs text-slate-500">{MIN_APPLY_PERCENT}% needed to apply</p>
+          ) : null}
         </div>
-        <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white ring-1 ring-slate-100">
-          <div
-            className="h-full rounded-full bg-brand-light transition-all duration-500"
-            style={{ width: `${completeness.percent}%` }}
-          />
-        </div>
-        {!canApply && completeness.missing.length > 0 ? (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {completeness.missing.map((m) => (
-              <span
-                key={m}
-                className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200"
-              >
-                {m}
-              </span>
-            ))}
-          </div>
-        ) : null}
       </div>
 
-      <Panel title="Resume">
-        <ResumeSection
-          embedded
-          resumeFilename={profile.resumeFilename}
-          busy={busy}
-          onUpload={uploadResume}
-          onApplyFields={applyParsedFields}
-        />
-      </Panel>
-
-      <form onSubmit={save} className="space-y-6">
-        <Panel title="About you">
-          <div className="space-y-6">
-            <ProfileChipSelect
-              label="I am a…"
-              hint="Pick the role that best describes you"
-              options={HEADLINE_OPTIONS}
-              value={headline}
-              onChange={setHeadline}
-              allowCustom
-              customPlaceholder="Your job title"
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+        <div className="space-y-5">
+          <Panel title="Resume">
+            <ResumeSection
+              embedded
+              resumeFilename={profile.resumeFilename}
+              busy={busy}
+              onUpload={uploadResume}
+              onApplyFields={applyParsedFields}
             />
-            <label className="block text-sm">
-              <span className="font-semibold text-slate-800">Mobile number</span>
-              <p className="mt-0.5 text-xs text-slate-500">10-digit Indian mobile for recruiter contact</p>
-              <div className="relative mt-2">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
-                  +91
-                </span>
-                <input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                  inputMode="numeric"
-                  maxLength={10}
-                  placeholder="9876543210"
-                  className={`${dashboardInput.replace("mt-1", "mt-0")} pl-12`}
-                />
-              </div>
-            </label>
-          </div>
-        </Panel>
+          </Panel>
 
-        <Panel title="Location">
-          <LocationPicker value={locationParts} onChange={setLocationParts} />
-        </Panel>
-
-        <Panel title="Skills & experience">
-          <div className="space-y-6">
-            <ProfileMultiChipSelect
-              label="Your skills"
-              hint="Tap to add — tap again to remove"
-              options={SKILL_OPTIONS}
-              selected={skills}
-              onChange={setSkills}
-              max={12}
-            />
-            <ProfileNumberChipSelect
-              label="Total work experience"
-              hint="Include internships and full-time roles"
-              options={EXPERIENCE_OPTIONS}
-              value={experienceYears}
-              onChange={setExperienceYears}
-            />
-            {!showSummary ? (
-              <button
-                type="button"
-                onClick={() => setShowSummary(true)}
-                className="text-sm font-semibold text-brand-light hover:text-brand hover:underline"
-              >
-                + Add work summary (optional)
-              </button>
-            ) : (
-              <label className="block text-sm">
-                <span className="font-semibold text-slate-800">Work summary (optional)</span>
-                <textarea
-                  rows={4}
-                  maxLength={5000}
-                  value={experienceSummary}
-                  onChange={(e) => setExperienceSummary(e.target.value)}
-                  placeholder="Brief overview — companies, roles, achievements…"
-                  className={dashboardInput}
-                />
-              </label>
-            )}
-          </div>
-        </Panel>
-
-        <Panel title="Education">
-          <div className="space-y-6">
-            {education.map((edu, i) => (
-              <div
-                key={i}
-                className="space-y-4 rounded-xl border border-slate-100 bg-slate-50/50 p-4"
-              >
-                {education.length > 1 ? (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      className="text-xs font-semibold text-red-600 hover:underline"
-                      onClick={() => setEducation((rows) => rows.filter((_, idx) => idx !== i))}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ) : null}
+          <form onSubmit={save} className="space-y-5">
+            <Panel title="About you">
+              <div id="profile" className="space-y-6">
                 <ProfileChipSelect
-                  label="Degree"
-                  options={DEGREE_OPTIONS}
-                  value={edu.degree}
-                  onChange={(v) =>
-                    setEducation((rows) =>
-                      rows.map((row, idx) => (idx === i ? { ...row, degree: v } : row))
-                    )
-                  }
+                  label="I am a…"
+                  options={HEADLINE_OPTIONS}
+                  value={headline}
+                  onChange={setHeadline}
                   allowCustom
-                  customPlaceholder="Your degree"
                 />
-                <ProfileChipSelect
-                  label="College / University"
-                  options={INSTITUTION_OPTIONS}
-                  value={edu.institution}
-                  onChange={(v) =>
-                    setEducation((rows) =>
-                      rows.map((row, idx) => (idx === i ? { ...row, institution: v } : row))
-                    )
-                  }
-                  allowCustom
-                  customPlaceholder="Institution name"
-                />
+                <LocationPicker value={locationParts} onChange={setLocationParts} />
                 <label className="block text-sm">
-                  <span className="font-semibold text-slate-800">Passing year</span>
-                  <select
-                    value={edu.year ?? ""}
-                    onChange={(e) =>
-                      setEducation((rows) =>
-                        rows.map((row, idx) =>
-                          idx === i
-                            ? {
-                                ...row,
-                                year: e.target.value ? Number(e.target.value) : undefined,
-                              }
-                            : row
-                        )
-                      )
-                    }
-                    className={dashboardInputInline}
-                  >
-                    <option value="">Select year</option>
-                    {graduationYears().map((y) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ))}
-                  </select>
+                  <span className="font-semibold text-slate-800">Mobile</span>
+                  <div className="relative mt-1.5">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                      +91
+                    </span>
+                    <input
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                      inputMode="numeric"
+                      maxLength={10}
+                      placeholder="9876543210"
+                      className={`${dashboardInput.replace("mt-1", "mt-0")} pl-12`}
+                    />
+                  </div>
                 </label>
+                <ProfileMultiChipSelect
+                  label="Skills"
+                  selected={skills}
+                  onChange={setSkills}
+                  max={10}
+                  compact
+                />
+                <ProfileNumberChipSelect
+                  label="Experience"
+                  options={EXPERIENCE_OPTIONS}
+                  value={experienceYears}
+                  onChange={setExperienceYears}
+                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <ProfileChipSelect
+                    label="Degree"
+                    options={DEGREE_OPTIONS}
+                    value={education[0]?.degree ?? ""}
+                    onChange={(v) =>
+                      setEducation((rows) => {
+                        const cur = rows[0] ?? { degree: "", institution: "" };
+                        return [{ ...cur, degree: v }];
+                      })
+                    }
+                    allowCustom
+                  />
+                  <ProfileChipSelect
+                    label="College"
+                    options={INSTITUTION_OPTIONS}
+                    value={education[0]?.institution ?? ""}
+                    onChange={(v) =>
+                      setEducation((rows) => {
+                        const cur = rows[0] ?? { degree: "", institution: "" };
+                        return [{ ...cur, institution: v }];
+                      })
+                    }
+                    allowCustom
+                  />
+                </div>
+                <ProfileYearChipSelect
+                  label="Passing year (optional)"
+                  years={RECENT_YEARS}
+                  value={education[0]?.year}
+                  onChange={(year) =>
+                    setEducation((rows) => {
+                      const cur = rows[0] ?? { degree: "", institution: "" };
+                      return [{ ...cur, year }];
+                    })
+                  }
+                />
+                {!showSummary && !experienceSummary ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowSummary(true)}
+                    className="text-xs font-semibold text-brand hover:underline"
+                  >
+                    + Work summary (optional)
+                  </button>
+                ) : showSummary || experienceSummary ? (
+                  <label className="block text-sm">
+                    <span className="font-semibold text-slate-800">Work summary</span>
+                    <textarea
+                      rows={2}
+                      maxLength={5000}
+                      value={experienceSummary}
+                      onChange={(e) => setExperienceSummary(e.target.value)}
+                      placeholder="Brief — companies & roles"
+                      className={dashboardInput}
+                    />
+                  </label>
+                ) : null}
               </div>
-            ))}
-            <button
-              type="button"
-              className="text-sm font-semibold text-brand-light hover:underline"
-              onClick={() => setEducation((rows) => [...rows, { degree: "", institution: "" }])}
-            >
-              + Add another degree
-            </button>
-          </div>
-        </Panel>
+            </Panel>
 
-        <div className="sticky bottom-4 z-10 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-xl bg-brand-light py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-brand disabled:opacity-50"
-          >
-            {busy ? "Saving…" : "Save profile"}
-          </button>
+            <Panel title="Job preferences">
+              <JobPreferencesSection value={jobPreferences} onChange={setJobPreferences} />
+            </Panel>
+
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full rounded-xl bg-gradient-to-r from-brand-light to-brand py-3.5 text-sm font-bold text-white shadow-md disabled:opacity-50"
+            >
+              {busy ? "Saving…" : "Save profile"}
+            </button>
+          </form>
         </div>
-      </form>
+
+        <aside className="hidden lg:block">
+          <div className="sticky top-24">
+            <ProfilePreviewCard
+              headline={headline}
+              phone={phone}
+              location={locationParts}
+              addressLine={addressLine}
+              skills={skills}
+              experienceYears={experienceYears}
+              education={education}
+              resumeFilename={profile.resumeFilename}
+              jobPreferences={jobPreferences}
+              percent={livePreview.percent}
+              canApply={liveCanApply}
+            />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

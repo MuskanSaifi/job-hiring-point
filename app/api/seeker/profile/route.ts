@@ -2,6 +2,10 @@ import { connectDB } from "@/lib/db";
 import { requireAuth, jsonError, jsonOk } from "@/lib/api-helpers";
 import { profileCompleteness, canApplyToJobs } from "@/lib/profile-completeness";
 import { buildProfileUpdate } from "@/lib/profile-update";
+import {
+  jobPreferencesCompleteness,
+  normalizeJobPreferences,
+} from "@/lib/job-preferences-options";
 import { parseJsonBody, seekerProfileUpdateSchema } from "@/lib/validation/request";
 import { JobSeekerProfile } from "@/models/JobSeekerProfile";
 import { User } from "@/models/User";
@@ -37,6 +41,9 @@ export async function GET() {
     profile,
     completeness: profileCompleteness(profile),
     canApply: canApplyToJobs(profile),
+    preferencesCompleteness: jobPreferencesCompleteness(
+      normalizeJobPreferences(profile.jobPreferences as Parameters<typeof normalizeJobPreferences>[0])
+    ),
   });
 }
 
@@ -76,5 +83,8 @@ export async function PUT(req: Request) {
     profile,
     completeness: profileCompleteness(profile),
     canApply: canApplyToJobs(profile),
+    preferencesCompleteness: jobPreferencesCompleteness(
+      normalizeJobPreferences(profile.jobPreferences as Parameters<typeof normalizeJobPreferences>[0])
+    ),
   });
 }

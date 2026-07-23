@@ -1,4 +1,6 @@
 import { normalizePhone } from "@/lib/phone";
+import type { JobPreferencesInput } from "@/lib/job-preferences-options";
+import { sanitizeJobPreferencesInput } from "@/lib/job-preferences-update";
 
 export function sanitizeEducationInput(
   education: { degree: string; institution: string; year?: number }[] | undefined
@@ -26,11 +28,13 @@ export function buildProfileUpdate(
   data: {
     phone?: string;
     location?: string;
+    addressLine?: string;
     headline?: string;
     skills?: string | string[];
     experienceYears?: number | null;
     experienceSummary?: string;
     education?: { degree: string; institution: string; year?: number }[];
+    jobPreferences?: JobPreferencesInput;
   },
   authPhone?: string | null
 ) {
@@ -48,6 +52,7 @@ export function buildProfileUpdate(
     }
   }
   if (data.location !== undefined) update.location = data.location.trim();
+  if (data.addressLine !== undefined) update.addressLine = data.addressLine.trim();
   if (data.headline !== undefined) update.headline = data.headline.trim();
   if (data.skills !== undefined) update.skills = parseSkillsInput(data.skills);
   if (data.experienceYears !== undefined) {
@@ -58,6 +63,9 @@ export function buildProfileUpdate(
   }
   if (data.education !== undefined) {
     update.education = sanitizeEducationInput(data.education);
+  }
+  if (data.jobPreferences !== undefined) {
+    update.jobPreferences = sanitizeJobPreferencesInput(data.jobPreferences);
   }
 
   return update;
