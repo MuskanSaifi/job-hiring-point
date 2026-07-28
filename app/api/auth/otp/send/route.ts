@@ -93,9 +93,11 @@ export async function POST(req: Request) {
       let channel: "sms" | "email" = "email";
       let masked = maskEmail(email);
 
+      let providerSessionId: string | null = null;
       if (phone) {
         const dispatched = await dispatchOtp(phone);
         codeHash = dispatched.codeHash;
+        providerSessionId = dispatched.providerSessionId;
         identifier = phone;
         identifierType = "phone";
         channel = "sms";
@@ -109,6 +111,7 @@ export async function POST(req: Request) {
         email,
         phone: phone ?? undefined,
         codeHash,
+        providerSessionId,
         purpose: "register",
         name,
         role,
@@ -123,8 +126,8 @@ export async function POST(req: Request) {
         masked,
         message:
           channel === "sms"
-            ? "OTP sent to your mobile"
-            : "Enter the verification code to continue",
+            ? "6-digit OTP sent via SMS to your mobile"
+            : "Enter the 6-digit verification code to continue",
         expiresInSeconds: Math.floor(otpTtlMs() / 1000),
       });
     }
@@ -166,10 +169,12 @@ export async function POST(req: Request) {
     let channel: "sms" | "email";
     let masked: string;
     let codeHash: string | null = null;
+    let providerSessionId: string | null = null;
 
     if (user.phone) {
       const dispatched = await dispatchOtp(user.phone);
       codeHash = dispatched.codeHash;
+      providerSessionId = dispatched.providerSessionId;
       identifier = user.phone;
       identifierType = "phone";
       channel = "sms";
@@ -190,6 +195,7 @@ export async function POST(req: Request) {
       email: user.email,
       phone: user.phone ?? undefined,
       codeHash,
+      providerSessionId,
       purpose: "login",
       expiresAt: new Date(Date.now() + otpTtlMs()),
     });
@@ -201,8 +207,8 @@ export async function POST(req: Request) {
       masked,
       message:
         channel === "sms"
-          ? "OTP sent to your mobile"
-          : "Enter the verification code sent to your email",
+          ? "6-digit OTP sent via SMS to your mobile"
+          : "Enter the 6-digit verification code sent to your email",
       expiresInSeconds: Math.floor(otpTtlMs() / 1000),
     });
   } catch (e) {

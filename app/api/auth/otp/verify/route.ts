@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { issueAuthResponse } from "@/lib/auth-response";
 import { verifyOtpCode } from "@/lib/otp-sms";
 import { parseContactInput } from "@/lib/contact";
+import { normalizeEmail, normalizePhone } from "@/lib/phone";
 import { jsonError } from "@/lib/api-helpers";
 import { normalizeRole } from "@/lib/roles";
 import { parseJsonBody, otpVerifySchema } from "@/lib/validation/request";
@@ -15,9 +16,16 @@ import { Company } from "@/models/Company";
 const MAX_ATTEMPTS = 5;
 
 function resolveSessionIdentifier(raw: string) {
-  const contact = parseContactInput(raw);
-  if (!contact) return null;
-  return contact.kind === "phone" ? contact.phone : contact.email;
+  const trimmed = raw.trim();
+  const contact = parseContactInput(trimmed);
+  if (contact) {
+    return contact.kind === "phone" ? contact.phone : contact.email;
+  }
+  const phone = normalizePhone(trimmed);
+  if (phone) return phone;
+  const email = normalizeEmail(trimmed);
+  if (email) return email;
+  return trimmed.length > 0 ? trimmed : null;
 }
 
 export async function POST(req: Request) {
@@ -54,7 +62,7 @@ export async function POST(req: Request) {
         );
       }
 
-      return jsonError("OTP expired or not found. Request a new one.", 401);
+      return jsonError("OTP expired or not found. Request a new one.", 400);
     }
 
     if (session.attempts >= MAX_ATTEMPTS) {
@@ -72,12 +80,13 @@ export async function POST(req: Request) {
         session.phone ?? null,
         session.email ?? null,
         otp,
-        session.codeHash
+        session.codeHash,
+        session.providerSessionId
       );
       if (!valid) {
         session.attempts += 1;
         await session.save();
-        return jsonError("Invalid OTP. Please try again.", 401);
+        return jsonError("Invalid OTP. Please try again.", 400);
       }
     }
 

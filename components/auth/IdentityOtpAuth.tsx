@@ -306,7 +306,7 @@ export function IdentityOtpAuth({
         <p className="text-sm text-slate-600">
           {channel === "sms" ? (
             <>
-              OTP sent to{" "}
+              6-digit SMS OTP sent to{" "}
               <span className="font-semibold text-brand">{masked}</span>
             </>
           ) : (
@@ -365,7 +365,7 @@ export function IdentityOtpAuth({
     return (
       <form onSubmit={verifyOtp} className="space-y-4">
         <p className="text-sm text-slate-600">
-          OTP sent to{" "}
+          6-digit SMS OTP sent to{" "}
           <span className="font-semibold text-brand">{masked}</span>
         </p>
 

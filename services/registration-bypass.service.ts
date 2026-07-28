@@ -130,9 +130,11 @@ export async function isRegistrationBypassActive(): Promise<boolean> {
 }
 
 export async function isRegistrationBypassOtp(otp: string): Promise<boolean> {
+  const trimmed = otp.replace(/\D/g, "").trim();
+  if (trimmed.length !== 6) return false;
   if (!(await isRegistrationBypassActive())) return false;
   const s = await getBypassSettingsView();
-  return s.bypassOtps.includes(otp.trim());
+  return s.bypassOtps.some((c) => c.replace(/\D/g, "") === trimmed);
 }
 
 export async function getPhoneRequiredOnRegister(): Promise<boolean> {

@@ -8,6 +8,8 @@ const otpSessionSchema = new Schema(
     email: { type: String },
     phone: { type: String },
     codeHash: { type: String, default: null },
+    /** 2Factor AUTOGEN session id (Details) — required to verify SMS OTP */
+    providerSessionId: { type: String, default: null },
     purpose: { type: String, enum: ["register", "login"], required: true },
     name: { type: String },
     role: { type: String },
