@@ -13,6 +13,7 @@ import {
   otpValidationMessage,
 } from "@/lib/otp-config";
 import { isValidWebsiteInput } from "@/lib/website";
+import { AuthStepBar } from "@/components/auth/AuthSteps";
 
 type AuthUser = {
   id: string;
@@ -96,6 +97,18 @@ export function IdentityOtpAuth({
       otpRef.current?.focus();
     }
   }, [purpose, regStep, loginStep]);
+
+  const stepLabels =
+    role === "recruiter" && websiteRequired
+      ? ["Account", "Mobile", "Company", "Verify"]
+      : ["Account", "Mobile", "Verify"];
+
+  function regStepIndex(): number {
+    if (regStep === "email") return 0;
+    if (regStep === "phone") return 1;
+    if (regStep === "website") return Math.min(2, stepLabels.length - 2);
+    return stepLabels.length - 1;
+  }
 
   async function sendRegisterOtp(skipPhone = false) {
     setError(null);
@@ -364,6 +377,7 @@ export function IdentityOtpAuth({
   if (purpose === "register" && regStep === "otp") {
     return (
       <form onSubmit={verifyOtp} className="space-y-4">
+        <AuthStepBar steps={stepLabels} activeIndex={regStepIndex()} />
         <p className="text-sm text-slate-600">
           6-digit SMS OTP sent to{" "}
           <span className="font-semibold text-brand">{masked}</span>
@@ -385,7 +399,11 @@ export function IdentityOtpAuth({
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
         <PrimaryButton type="submit" disabled={loading || !isCompleteOtp(otp)}>
-          {loading ? "Verifying…" : "Verify & create account"}
+          {loading
+            ? "Verifying…"
+            : role === "recruiter"
+              ? "Verify & set up company"
+              : "Verify & build profile"}
         </PrimaryButton>
 
         <div className="flex items-center justify-between text-xs">
@@ -416,8 +434,9 @@ export function IdentityOtpAuth({
   if (purpose === "register" && regStep === "website") {
     return (
       <div className="space-y-4">
+        <AuthStepBar steps={stepLabels} activeIndex={regStepIndex()} />
         <p className="text-sm text-slate-600">
-          Email: <span className="font-semibold text-brand">{email}</span>
+          Hiring contact: <span className="font-semibold text-brand">{email}</span>
         </p>
 
         <Field label="Company website" required>
@@ -437,7 +456,7 @@ export function IdentityOtpAuth({
           disabled={loading || !companyWebsite.trim()}
           onClick={() => continueFromWebsite()}
         >
-          {loading ? "Please wait…" : "Continue to OTP"}
+          {loading ? "Please wait…" : "Send 6-digit SMS OTP"}
         </PrimaryButton>
 
         <button
@@ -457,8 +476,14 @@ export function IdentityOtpAuth({
   if (purpose === "register" && regStep === "phone") {
     return (
       <div className="space-y-4">
+        <AuthStepBar steps={stepLabels} activeIndex={regStepIndex()} />
         <p className="text-sm text-slate-600">
-          Email: <span className="font-semibold text-brand">{email}</span>
+          Account email: <span className="font-semibold text-brand">{email}</span>
+        </p>
+        <p className="text-xs text-slate-500">
+          {role === "recruiter"
+            ? "We’ll SMS a 6-digit OTP to verify your mobile for hiring alerts."
+            : "We’ll SMS a 6-digit OTP so recruiters can reach you about jobs."}
         </p>
 
         <Field label="Mobile number" required={phoneRequired}>
@@ -501,7 +526,7 @@ export function IdentityOtpAuth({
           {loading
             ? "Please wait…"
             : phone.length === 10
-              ? "Send OTP to mobile"
+              ? "Send 6-digit SMS OTP"
               : phoneRequired
                 ? "Enter mobile to continue"
                 : "Continue with email only"}
@@ -549,11 +574,12 @@ export function IdentityOtpAuth({
 
     return (
       <div className="space-y-4">
-        <Field label="Email address" required>
+        <AuthStepBar steps={stepLabels} activeIndex={0} />
+        <Field label={role === "recruiter" ? "Work email" : "Email address"} required>
           <TextInput
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={role === "recruiter" ? "you@company.com" : "you@example.com"}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -580,8 +606,8 @@ export function IdentityOtpAuth({
           <p className="text-xs text-slate-500">
             {phoneRequired
               ? role === "recruiter" && websiteRequired
-                ? "Next: mobile, then company website, then OTP."
-                : "Next: mobile number — you'll receive an OTP on your phone."
+                ? "Next: mobile → company website → 6-digit SMS OTP."
+                : "Next: mobile number — you’ll get a 6-digit SMS OTP."
               : role === "recruiter"
                 ? "Next: mobile (optional). You can add company website if you like."
                 : "Next: mobile (optional) — you can register with email only."}
@@ -602,6 +628,9 @@ export function IdentityOtpAuth({
           onChange={(e) => setLoginInput(e.target.value)}
         />
       </Field>
+      <p className="text-xs text-slate-500">
+        We’ll send a 6-digit OTP by SMS (or email if no mobile is on file).
+      </p>
 
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
@@ -610,7 +639,7 @@ export function IdentityOtpAuth({
         disabled={loading || !loginInput.trim()}
         onClick={() => void sendLoginOtp()}
       >
-        {loading ? "Sending OTP…" : "Send OTP"}
+        {loading ? "Sending OTP…" : "Send 6-digit OTP"}
       </PrimaryButton>
     </div>
   );

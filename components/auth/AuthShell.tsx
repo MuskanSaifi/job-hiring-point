@@ -15,8 +15,8 @@ const BENEFITS: Record<UserRole, string[]> = {
   recruiter: [
     "Post jobs & reach screened candidates",
     "Applicant tracking dashboard",
-    "Company profile & featured listings",
-    "Secure payments via Razorpay",
+    "Company profile (separate from seeker profiles)",
+    "Chat with applicants after they apply",
   ],
   admin: [],
 };
@@ -42,8 +42,10 @@ export function AuthShell({ title, subtitle, role = "job_seeker", children, foot
             India&apos;s trusted job portal
           </h2>
           <p className="mt-3 text-base text-slate-600">
-            Join as a <strong>{roleLabel(role)}</strong> — register with email, verify with
-            mobile OTP when required, and get everything you need in one place.
+            Join as a <strong>{roleLabel(role)}</strong> —{" "}
+            {role === "recruiter"
+              ? "set up your company, post jobs, and review applicants."
+              : "build your profile, get matches, and apply in a few taps."}
           </p>
           <ul className="mt-8 space-y-3">
             {benefits.map((b) => (

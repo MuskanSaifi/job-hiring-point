@@ -124,6 +124,9 @@ export default function RecruiterCompanyPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-slate-900">Company profile</h1>
+      <p className="mt-1 max-w-xl text-sm text-slate-500">
+        This is your recruiter / employer page — shown on job listings. Job seekers have a separate personal profile (skills & resume).
+      </p>
       <form onSubmit={onSubmit} className="mt-6 flex max-w-xl flex-col gap-4">
         <div>
           <p className="text-sm font-medium text-slate-900">Company logo</p>

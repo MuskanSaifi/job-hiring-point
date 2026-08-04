@@ -2,7 +2,7 @@ import { DashboardNav } from "@/components/dashboard/DashboardNav";
 
 const links = [
   { href: "/recruiter/dashboard", label: "Dashboard" },
-  { href: "/recruiter/company", label: "Company" },
+  { href: "/recruiter/company", label: "Company profile" },
   { href: "/recruiter/jobs", label: "Jobs" },
   { href: "/recruiter/jobs/new", label: "Post job" },
   { href: "/recruiter/messages", label: "Messages" },

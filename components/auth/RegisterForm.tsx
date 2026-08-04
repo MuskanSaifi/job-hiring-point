@@ -8,7 +8,9 @@ import { useAuthStore } from "@/store/authStore";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { IdentityOtpAuth } from "@/components/auth/IdentityOtpAuth";
 import { RoleSelector } from "@/components/auth/RoleSelector";
+import { RoleContextBanner } from "@/components/auth/AuthSteps";
 import { Field, TextInput } from "@/components/ui/fields";
+import { afterAuthHint, authSubtitle } from "@/lib/auth-copy";
 import {
   loginUrl,
   paramToRole,
@@ -48,7 +50,7 @@ export function RegisterForm() {
     <AuthShell
       role={role}
       title="Create your free account"
-      subtitle="Register with email — mobile OTP when required by admin settings."
+      subtitle={authSubtitle("register", role)}
       footer={
         <>
           Already registered?{" "}
@@ -63,14 +65,21 @@ export function RegisterForm() {
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             I want to
           </p>
-          <RoleSelector value={role} onChange={switchRole} />
+          <RoleSelector mode="register" value={role} onChange={switchRole} />
         </div>
+
+        <RoleContextBanner
+          title={role === "recruiter" ? "Recruiter registration" : "Job seeker registration"}
+          body={afterAuthHint(role, "register")}
+        />
 
         <Field label="Full name" required>
           <TextInput
             required
             autoComplete="name"
-            placeholder="As on your resume / ID"
+            placeholder={
+              role === "recruiter" ? "Your name (hiring contact)" : "As on your resume / ID"
+            }
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -102,7 +111,11 @@ export function RegisterForm() {
           acceptedTerms={acceptedTerms}
           onSuccess={(user) => {
             setUser(user);
-            toast.success("Welcome! Your account is ready.");
+            toast.success(
+              role === "recruiter"
+                ? "Welcome! Next, set up your company profile."
+                : "Welcome! Next, complete your job seeker profile."
+            );
             router.push(resolvePostAuthPath(user.role, redirect, "register"));
           }}
         />
@@ -110,7 +123,7 @@ export function RegisterForm() {
         <p className="text-center text-xs text-slate-500">
           {role === "job_seeker"
             ? "Job seekers never pay to apply or create a profile."
-            : "Free plan includes 2 active job posts. Upgrade anytime."}
+            : "Free plan includes limited active job posts. Upgrade anytime."}
         </p>
       </div>
     </AuthShell>

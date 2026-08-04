@@ -299,8 +299,8 @@ export default function SeekerProfilePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Your profile"
-        description="Tap to fill — upload resume for auto-fill."
+        title="Job seeker profile"
+        description="Skills, location & resume — different from a recruiter company page. Upload resume for auto-fill."
       />
 
       <div
