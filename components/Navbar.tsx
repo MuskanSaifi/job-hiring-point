@@ -12,6 +12,7 @@ import { recruiterGateHref } from "@/lib/auth-redirect";
 const NAV_LINKS = [
   { href: "/jobs", label: "Find Jobs" },
   { href: "/companies", label: "Find Companies" },
+  { href: "/pricing", label: "Packages" },
   { href: "/career-tips", label: "Career Tips" },
   { href: "/resources", label: "Resources" },
   { href: "/salaries", label: "Salaries" },
@@ -20,7 +21,7 @@ const NAV_LINKS = [
 const RECRUITER_LINKS = [
   { href: "/recruiter/dashboard", label: "Recruiter dashboard" },
   { href: "/recruiter/jobs/new", label: "Post a job" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/pricing/recruiters", label: "Hiring packages" },
 ];
 
 export function Navbar() {

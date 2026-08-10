@@ -21,7 +21,7 @@ export default function RecruitersPage() {
       title="Hire the right talent, faster"
       subtitle="Post openings, manage applicants, and reach screened candidates — with flexible plans for startups and enterprises."
       primaryCta={{ label: "Post a hiring requirement", href: "/hire" }}
-      secondaryCta={{ label: "View pricing", href: "/pricing" }}
+      secondaryCta={{ label: "View hiring packages", href: "/pricing/recruiters" }}
       stats={[
         { value: "8K+", label: "Candidates" },
         { value: "3 plans", label: "From free" },

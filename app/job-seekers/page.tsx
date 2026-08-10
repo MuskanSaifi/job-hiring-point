@@ -22,7 +22,7 @@ export default function JobSeekersPage() {
       title="Your next role starts here"
       subtitle="Search thousands of openings, apply with one profile, and get matched to roles that fit your skills — free for candidates."
       primaryCta={{ label: "Create free profile", href: "/register" }}
-      secondaryCta={{ label: "Browse jobs", href: "/jobs" }}
+      secondaryCta={{ label: "View seeker packages", href: "/pricing/job-seekers" }}
       stats={[
         { value: "10K+", label: "Active jobs" },
         { value: "500+", label: "Companies" },

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { PricingView } from "@/components/marketing/PricingView";
+import { PricingHubView } from "@/components/marketing/PricingHubView";
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: "Packages",
   description:
-    "Simple recruiter pricing for Job Hiring Point. Free tier, Pro and Premium plans, plus featured job boosts. Job seekers always free.",
+    "Choose Job Hiring Point plans by role — free forever for job seekers, or hiring packages for recruiters (Basic, Standard, Premium, Elite).",
 };
 
 export default function PricingPage() {
-  return <PricingView />;
+  return <PricingHubView />;
 }

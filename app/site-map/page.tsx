@@ -24,7 +24,9 @@ const SECTIONS = [
       { label: "Remote jobs", href: "/remote-jobs" },
       { label: "Login", href: "/login" },
       { label: "Register", href: "/register" },
-      { label: "Pricing", href: "/pricing" },
+      { label: "Packages", href: "/pricing" },
+      { label: "Job seeker plan", href: "/pricing/job-seekers" },
+      { label: "Recruiter packages", href: "/pricing/recruiters" },
     ],
   },
   {

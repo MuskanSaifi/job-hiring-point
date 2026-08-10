@@ -17,6 +17,7 @@ const FOOTER_LINKS = {
   quick: [
     { label: "Browse Jobs", href: "/jobs" },
     { label: "Companies", href: "/companies" },
+    { label: "Packages", href: "/pricing" },
     { label: "Internships", href: "/internships" },
     { label: "Remote Jobs", href: "/remote-jobs" },
     { label: "Career Tips", href: "/career-tips" },
@@ -24,6 +25,7 @@ const FOOTER_LINKS = {
   ],
   seeker: [
     { label: "For Job Seekers", href: "/job-seekers" },
+    { label: "Free seeker plan", href: "/pricing/job-seekers" },
     { label: "Create Profile", href: "/register" },
     { label: "Apply for a Job", href: "/apply" },
     { label: "My Applications", href: "/seeker/applications" },
@@ -33,10 +35,10 @@ const FOOTER_LINKS = {
   ],
   recruiter: [
     { label: "For Recruiters", href: "/recruiters" },
+    { label: "Hiring packages", href: "/pricing/recruiters" },
     { label: "Post Hiring Req.", href: "/hire" },
     { label: "Post a Job", href: loginUrl("recruiter", "/recruiter/jobs/new") },
     { label: "Browse Candidates", href: "/recruiter/candidates" },
-    { label: "Pricing", href: "/pricing" },
     { label: "Recruiter Login", href: "/login/recruiter" },
   ],
 };
