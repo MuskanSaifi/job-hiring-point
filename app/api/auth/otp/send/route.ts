@@ -6,6 +6,7 @@ import { dispatchOtp, otpTtlMs } from "@/lib/otp-sms";
 import { dispatchEmailOtp } from "@/lib/otp-email";
 import { normalizeEmail, normalizePhone } from "@/lib/phone";
 import { getPhoneRequiredOnRegister, getWebsiteRequiredOnRecruiterRegister } from "@/services/registration-bypass.service";
+import { conflictResponse, findAuthConflict } from "@/lib/auth-uniqueness";
 import { OtpSession } from "@/models/OtpSession";
 import { User } from "@/models/User";
 import { normalizeWebsite } from "@/lib/website";
@@ -67,16 +68,8 @@ export async function POST(req: Request) {
         }
       }
 
-      const existingEmail = await User.findOne({ email });
-      if (existingEmail) {
-        return jsonError("This email is already registered. Try signing in.", 409);
-      }
-      if (phone) {
-        const existingPhone = await User.findOne({ phone });
-        if (existingPhone) {
-          return jsonError("This mobile number is already registered. Try signing in.", 409);
-        }
-      }
+      const conflict = await findAuthConflict({ email, phone });
+      if (conflict) return conflictResponse(conflict);
 
       const rateKey = phone ?? email;
       const recentCount = await OtpSession.countDocuments({
@@ -92,8 +85,8 @@ export async function POST(req: Request) {
       let identifierType: "phone" | "email" = "email";
       let channel: "sms" | "email" = "email";
       let masked = maskEmail(email);
-
       let providerSessionId: string | null = null;
+
       if (phone) {
         const dispatched = await dispatchOtp(phone);
         codeHash = dispatched.codeHash;
@@ -102,9 +95,20 @@ export async function POST(req: Request) {
         identifierType = "phone";
         channel = "sms";
         masked = maskPhone(phone);
+      } else {
+        // Always issue a real email OTP — never auto-create accounts without verify
+        const dispatched = await dispatchEmailOtp(email);
+        codeHash = dispatched.codeHash;
+        identifier = email;
+        identifierType = "email";
+        channel = "email";
+        masked = maskEmail(email);
       }
 
-      await OtpSession.deleteMany({ identifier, purpose: "register" });
+      await OtpSession.deleteMany({
+        purpose: "register",
+        $or: [{ identifier }, { email }],
+      });
       await OtpSession.create({
         identifier,
         identifierType,
@@ -127,7 +131,7 @@ export async function POST(req: Request) {
         message:
           channel === "sms"
             ? "6-digit OTP sent via SMS to your mobile"
-            : "Enter the 6-digit verification code to continue",
+            : "6-digit verification code sent to your email",
         expiresInSeconds: Math.floor(otpTtlMs() / 1000),
       });
     }

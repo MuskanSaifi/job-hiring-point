@@ -8,6 +8,11 @@ import { normalizeEmail, normalizePhone } from "@/lib/phone";
 import { jsonError } from "@/lib/api-helpers";
 import { normalizeRole } from "@/lib/roles";
 import { parseJsonBody, otpVerifySchema } from "@/lib/validation/request";
+import {
+  conflictResponse,
+  duplicateKeyResponse,
+  findAuthConflict,
+} from "@/lib/auth-uniqueness";
 import { JobSeekerProfile } from "@/models/JobSeekerProfile";
 import { OtpSession } from "@/models/OtpSession";
 import { User } from "@/models/User";
@@ -69,25 +74,21 @@ export async function POST(req: Request) {
       return jsonError("Too many wrong attempts. Request a new OTP.", 429);
     }
 
-    const emailOnlyRegister =
-      purpose === "register" &&
-      session.identifierType === "email" &&
-      !session.phone &&
-      !session.codeHash;
+    if (!session.codeHash && !session.providerSessionId) {
+      return jsonError("Invalid verification session. Request a new OTP.", 400);
+    }
 
-    if (!emailOnlyRegister) {
-      const valid = await verifyOtpCode(
-        session.phone ?? null,
-        session.email ?? null,
-        otp,
-        session.codeHash,
-        session.providerSessionId
-      );
-      if (!valid) {
-        session.attempts += 1;
-        await session.save();
-        return jsonError("Invalid OTP. Please try again.", 400);
-      }
+    const valid = await verifyOtpCode(
+      session.phone ?? null,
+      session.email ?? null,
+      otp,
+      session.codeHash,
+      session.providerSessionId
+    );
+    if (!valid) {
+      session.attempts += 1;
+      await session.save();
+      return jsonError("Invalid OTP. Please try again.", 400);
     }
 
     if (purpose === "register") {
@@ -96,47 +97,55 @@ export async function POST(req: Request) {
         return jsonError("Invalid account type");
       }
 
-      const email = session.email;
+      const email = normalizeEmail(session.email ?? "");
       if (!email) return jsonError("Registration session invalid. Start again.", 400);
 
-      const phone = session.phone ?? undefined;
+      const phone = session.phone ? normalizePhone(session.phone) ?? undefined : undefined;
 
-      const existing = await User.findOne({
-        $or: [{ email }, ...(phone ? [{ phone }] : [])],
-      });
-      if (existing) {
-        return jsonError("This email or mobile is already registered. Try signing in.", 409);
+      const conflict = await findAuthConflict({ email, phone });
+      if (conflict) {
+        await OtpSession.deleteMany({ identifier: sessionKey, purpose });
+        return conflictResponse(conflict);
       }
 
-      const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
-      const user = await User.create({
-        email,
-        phone,
-        phoneVerified: !!phone,
-        passwordHash,
-        name: session.name?.trim() || "User",
-        role,
-      });
-
-      if (role === "job_seeker") {
-        await JobSeekerProfile.create({
-          userId: user._id,
+      try {
+        const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
+        const user = await User.create({
+          email,
           phone,
-          skills: [],
-          education: [],
+          phoneVerified: !!phone,
+          passwordHash,
+          name: session.name?.trim() || "User",
+          role,
         });
-      }
 
-      if (role === "recruiter") {
-        await Company.create({
-          ownerId: user._id,
-          name: `${user.name}'s Company`,
-          website: session.companyWebsite ?? undefined,
+        if (role === "job_seeker") {
+          await JobSeekerProfile.create({
+            userId: user._id,
+            phone,
+            skills: [],
+            education: [],
+          });
+        }
+
+        if (role === "recruiter") {
+          await Company.create({
+            ownerId: user._id,
+            name: `${user.name}'s Company`,
+            website: session.companyWebsite ?? undefined,
+          });
+        }
+
+        await OtpSession.deleteMany({
+          purpose: "register",
+          $or: [{ identifier: sessionKey }, { email }],
         });
+        return issueAuthResponse(user);
+      } catch (createErr) {
+        const dup = duplicateKeyResponse(createErr);
+        if (dup) return dup;
+        throw createErr;
       }
-
-      await OtpSession.deleteMany({ identifier: sessionKey, purpose });
-      return issueAuthResponse(user);
     }
 
     const user = session.phone
@@ -162,6 +171,8 @@ export async function POST(req: Request) {
     return issueAuthResponse(user, roleCorrected ? { roleCorrected: true } : undefined);
   } catch (e) {
     console.error(e);
+    const dup = duplicateKeyResponse(e);
+    if (dup) return dup;
     return jsonError("Server error", 500);
   }
 }

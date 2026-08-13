@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Field, PrimaryButton, TextInput } from "@/components/ui/fields";
 import type { UserRole } from "@/types";
+import { loginUrl, roleToParam } from "@/lib/auth-redirect";
 
 import {
   isCompleteOtp,
@@ -164,15 +166,33 @@ export function IdentityOtpAuth({
       setIdentifier(data.identifier as string);
       setChannel(data.channel as "sms" | "email");
       setMasked(data.masked as string);
-
-      if (data.channel === "email" && (skipPhone || phoneDigits.length === 0)) {
-        await verifyRegisterEmailOnly(data.identifier as string);
-        return;
-      }
-
       setRegStep("otp");
       setCountdown(60);
       setOtp("");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function checkEmailAvailable(): Promise<boolean> {
+    const trimmedEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("Enter a valid email address");
+      return false;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/check-availability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmedEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "This email cannot be used");
+        return false;
+      }
+      return true;
     } finally {
       setLoading(false);
     }
@@ -217,30 +237,6 @@ export function IdentityOtpAuth({
   function regOtpBackStep(): RegStep {
     if (role === "recruiter" && websiteRequired) return "website";
     return "phone";
-  }
-
-  async function verifyRegisterEmailOnly(sessionIdentifier: string) {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/otp/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          identifier: sessionIdentifier,
-          otp: "000000",
-          purpose: "register",
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Could not create account");
-        return;
-      }
-      onSuccess(data.user);
-    } finally {
-      setLoading(false);
-    }
   }
 
   async function sendLoginOtp() {
@@ -374,12 +370,16 @@ export function IdentityOtpAuth({
     );
   }
 
+  const alreadyRegistered =
+    !!error && /already registered|deactivated account/i.test(error);
+  const signInHref = loginUrl(roleToParam(role === "recruiter" ? "recruiter" : "job_seeker"));
+
   if (purpose === "register" && regStep === "otp") {
     return (
       <form onSubmit={verifyOtp} className="space-y-4">
         <AuthStepBar steps={stepLabels} activeIndex={regStepIndex()} />
         <p className="text-sm text-slate-600">
-          6-digit SMS OTP sent to{" "}
+          {channel === "sms" ? "6-digit SMS OTP sent to " : "6-digit email OTP sent to "}
           <span className="font-semibold text-brand">{masked}</span>
         </p>
 
@@ -516,7 +516,19 @@ export function IdentityOtpAuth({
           </Field>
         ) : null}
 
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+        {error ? (
+          <div className="space-y-1">
+            <p className="text-sm text-red-600">{error}</p>
+            {alreadyRegistered ? (
+              <p className="text-xs text-slate-600">
+                Already have an account?{" "}
+                <Link href={signInHref} className="font-semibold text-brand-light hover:underline">
+                  Sign in
+                </Link>
+              </p>
+            ) : null}
+          </div>
+        ) : null}
 
         <PrimaryButton
           type="button"
@@ -585,17 +597,32 @@ export function IdentityOtpAuth({
           />
         </Field>
 
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+        {error ? (
+          <div className="space-y-1">
+            <p className="text-sm text-red-600">{error}</p>
+            {alreadyRegistered ? (
+              <p className="text-xs text-slate-600">
+                Already have an account?{" "}
+                <Link href={signInHref} className="font-semibold text-brand-light hover:underline">
+                  Sign in
+                </Link>
+              </p>
+            ) : null}
+          </div>
+        ) : null}
 
         <PrimaryButton
           type="button"
           disabled={loading || !canProceed}
           onClick={() => {
-            setError(null);
-            setRegStep("phone");
+            void (async () => {
+              setError(null);
+              if (!(await checkEmailAvailable())) return;
+              setRegStep("phone");
+            })();
           }}
         >
-          Continue
+          {loading ? "Checking…" : "Continue"}
         </PrimaryButton>
 
         {!acceptedTerms ? (
