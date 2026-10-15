@@ -1,6 +1,5 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   // Hostinger hcdn caches prerendered pages for 1 year (s-maxage=31536000) but
   // does not vary on RSC headers — so a cached text/x-component payload can be
   // served to normal browser navigations. Disable edge caching for HTML routes.

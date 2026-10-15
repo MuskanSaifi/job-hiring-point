@@ -9,7 +9,7 @@
     "predev": "node scripts/prepare-dev.mjs",
     "dev": "tsx server/next-with-socket.ts",
     "dev:next-only": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "tsx server/next-with-socket.ts",
     "lint": "eslint",
     "seed": "tsx scripts/seed.ts",
