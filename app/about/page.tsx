@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   title: "About Us",
   description: "About Job Hiring Point — India's trusted job portal.",
 };
-
 export default function AboutPage() {
   return (
     <ContentPage
