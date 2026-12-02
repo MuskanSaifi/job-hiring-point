@@ -1,9 +1,10 @@
 import { connectDB } from "@/lib/db";
 import { jsonError, jsonOk } from "@/lib/api-helpers";
+import { issueAuthResponse } from "@/lib/auth-response";
+import { completeRegistration } from "@/lib/complete-registration";
 import { parseContactInput } from "@/lib/contact";
 import { parseJsonBody, otpSendSchema } from "@/lib/validation/request";
 import { dispatchOtp, otpTtlMs } from "@/lib/otp-sms";
-import { dispatchEmailOtp } from "@/lib/otp-email";
 import { normalizeEmail, normalizePhone } from "@/lib/phone";
 import { getPhoneRequiredOnRegister, getWebsiteRequiredOnRecruiterRegister } from "@/services/registration-bypass.service";
 import { conflictResponse, findAuthConflict } from "@/lib/auth-uniqueness";
@@ -16,13 +17,6 @@ const SEND_WINDOW_MS = 15 * 60 * 1000;
 
 function maskPhone(phone: string) {
   return `+91 ${phone.slice(0, 5)} ${phone.slice(5, 7)}***${phone.slice(-2)}`;
-}
-
-function maskEmail(email: string) {
-  const [local, domain] = email.split("@");
-  if (!domain) return email;
-  const shown = local.length <= 2 ? local[0] : local.slice(0, 2);
-  return `${shown}***@${domain}`;
 }
 
 export async function POST(req: Request) {
@@ -80,30 +74,24 @@ export async function POST(req: Request) {
         return jsonError("Too many OTP requests. Please wait 15 minutes.", 429);
       }
 
-      let codeHash: string | null = null;
-      let identifier = email;
-      let identifierType: "phone" | "email" = "email";
-      let channel: "sms" | "email" = "email";
-      let masked = maskEmail(email);
-      let providerSessionId: string | null = null;
-
-      if (phone) {
-        const dispatched = await dispatchOtp(phone);
-        codeHash = dispatched.codeHash;
-        providerSessionId = dispatched.providerSessionId;
-        identifier = phone;
-        identifierType = "phone";
-        channel = "sms";
-        masked = maskPhone(phone);
-      } else {
-        // Always issue a real email OTP — never auto-create accounts without verify
-        const dispatched = await dispatchEmailOtp(email);
-        codeHash = dispatched.codeHash;
-        identifier = email;
-        identifierType = "email";
-        channel = "email";
-        masked = maskEmail(email);
+      if (!phone) {
+        const created = await completeRegistration({
+          email,
+          name,
+          role,
+          companyWebsite,
+        });
+        if ("error" in created) return created.error;
+        return issueAuthResponse(created.user, { registeredWithoutOtp: true });
       }
+
+      const dispatched = await dispatchOtp(phone);
+      const codeHash = dispatched.codeHash;
+      const providerSessionId = dispatched.providerSessionId;
+      const identifier = phone;
+      const identifierType = "phone" as const;
+      const channel = "sms" as const;
+      const masked = maskPhone(phone);
 
       await OtpSession.deleteMany({
         purpose: "register",
@@ -128,23 +116,22 @@ export async function POST(req: Request) {
         identifier,
         channel,
         masked,
-        message:
-          channel === "sms"
-            ? "6-digit OTP sent via SMS to your mobile"
-            : "6-digit verification code sent to your email",
+        message: "6-digit OTP sent via SMS to your mobile",
         expiresInSeconds: Math.floor(otpTtlMs() / 1000),
       });
     }
 
     const contact = parseContactInput(parsed.data.identifier);
     if (!contact) {
-      return jsonError("Enter a valid email address or 10-digit mobile number");
+      return jsonError("Enter a valid 10-digit mobile number");
+    }
+    if (contact.kind === "email") {
+      return jsonError(
+        "OTP is sent only to a mobile number. Sign in with your email and password."
+      );
     }
 
-    let user =
-      contact.kind === "email"
-        ? await User.findOne({ email: contact.email })
-        : await User.findOne({ phone: contact.phone });
+    const user = await User.findOne({ phone: contact.phone });
 
     if (!user) {
       return jsonError(
@@ -168,29 +155,19 @@ export async function POST(req: Request) {
       return jsonError("Too many OTP requests. Please wait 15 minutes.", 429);
     }
 
-    let identifier: string;
-    let identifierType: "phone" | "email";
-    let channel: "sms" | "email";
-    let masked: string;
-    let codeHash: string | null = null;
-    let providerSessionId: string | null = null;
-
-    if (user.phone) {
-      const dispatched = await dispatchOtp(user.phone);
-      codeHash = dispatched.codeHash;
-      providerSessionId = dispatched.providerSessionId;
-      identifier = user.phone;
-      identifierType = "phone";
-      channel = "sms";
-      masked = maskPhone(user.phone);
-    } else {
-      const dispatched = await dispatchEmailOtp(user.email);
-      codeHash = dispatched.codeHash;
-      identifier = user.email;
-      identifierType = "email";
-      channel = "email";
-      masked = maskEmail(user.email);
+    if (!user.phone) {
+      return jsonError(
+        "This account has no mobile number. Sign in with your email and password."
+      );
     }
+
+    const dispatched = await dispatchOtp(user.phone);
+    const codeHash = dispatched.codeHash;
+    const providerSessionId = dispatched.providerSessionId;
+    const identifier = user.phone;
+    const identifierType = "phone" as const;
+    const channel = "sms" as const;
+    const masked = maskPhone(user.phone);
 
     await OtpSession.deleteMany({ identifier, purpose: "login" });
     await OtpSession.create({
@@ -209,10 +186,7 @@ export async function POST(req: Request) {
       identifier,
       channel,
       masked,
-      message:
-        channel === "sms"
-          ? "6-digit OTP sent via SMS to your mobile"
-          : "Enter the 6-digit verification code sent to your email",
+      message: "6-digit OTP sent via SMS to your mobile",
       expiresInSeconds: Math.floor(otpTtlMs() / 1000),
     });
   } catch (e) {

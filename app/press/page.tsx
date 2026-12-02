@@ -2,57 +2,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentPage } from "@/components/marketing/ContentPage";
 
-export const metadata: Metadata = { title: "Press & Media" };
-
-const PRESS_ITEMS = [
-  {
-    date: "June 2026",
-    title: "Job Hiring Point launches AI-powered job matching for Indian job seekers",
-    outlet: "Press release",
-  },
-  {
-    date: "May 2026",
-    title: "Platform crosses 10,000 active job listings milestone",
-    outlet: "Company news",
-  },
-  {
-    date: "April 2026",
-    title: "Job Hiring Point partners with Razorpay for secure recruiter subscriptions",
-    outlet: "Partnership",
-  },
-];
+export const metadata: Metadata = {
+  title: "Press & Media",
+  description: "Media contact for Job Hiring Point.",
+};
 
 export default function PressPage() {
   return (
-    <ContentPage
-      title="Press & Media"
-      subtitle="News, announcements, and media resources."
-    >
-      <h2>Latest news</h2>
-      <div className="not-prose flex flex-col gap-3">
-        {PRESS_ITEMS.map((item) => (
-          <div
-            key={item.title}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-          >
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-light">
-              {item.date} · {item.outlet}
-            </p>
-            <h3 className="mt-2 font-bold text-slate-900">{item.title}</h3>
-          </div>
-        ))}
-      </div>
-
-      <h2>Media contact</h2>
+    <ContentPage title="Press & Media" subtitle="How journalists can reach Job Hiring Point.">
       <p>
-        For press enquiries, interviews, or logo assets, contact{" "}
-        <a href="mailto:press@jobhiringpoint.com">press@jobhiringpoint.com</a>.
+        For interviews, fact checks, or a short company description, email{" "}
+        <a href="mailto:info@jobhiringpoint.com">info@jobhiringpoint.com</a> with the subject
+        “Press”. We reply on business days.
       </p>
-
-      <h2>About us</h2>
+      <h2>Company facts</h2>
+      <ul>
+        <li>Product: a job portal for seekers and recruiters, on the web and in the mobile app.</li>
+        <li>
+          Office: Plot No. G-20, Office No. 111, Sector 63, Gautam Budh Nagar, Noida, Uttar
+          Pradesh 201301, India.
+        </li>
+        <li>
+          Public pages: <Link href="/about">About</Link>, <Link href="/privacy">Privacy</Link>,{" "}
+          <Link href="/terms">Terms</Link>.
+        </li>
+      </ul>
       <p>
-        Download our company overview and brand assets on request. Read more on our{" "}
-        <Link href="/about">About page</Link>.
+        We do not publish third-party coverage on this page. Please confirm any figure with us
+        before you print it.
       </p>
     </ContentPage>
   );

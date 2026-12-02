@@ -44,6 +44,7 @@ const SECTIONS = [
     title: "Company",
     links: [
       { label: "About us", href: "/about" },
+      { label: "Community guidelines", href: "/community-guidelines" },
       { label: "Careers", href: "/careers" },
       { label: "Press", href: "/press" },
       { label: "Contact", href: "/contact" },

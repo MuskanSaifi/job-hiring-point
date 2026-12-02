@@ -9,13 +9,15 @@ import {
   Upload,
 } from "lucide-react";
 import { MarketingLanding } from "@/components/marketing/MarketingLanding";
+import { formatStat, loadPublicStats } from "@/lib/public-stats";
 
 export const metadata: Metadata = {
   title: "For Job Seekers",
   description: "Find jobs, upload your resume, and track applications on Job Hiring Point.",
 };
 
-export default function JobSeekersPage() {
+export default async function JobSeekersPage() {
+  const stats = await loadPublicStats();
   return (
     <MarketingLanding
       badge="For job seekers"
@@ -24,8 +26,8 @@ export default function JobSeekersPage() {
       primaryCta={{ label: "Create free profile", href: "/register" }}
       secondaryCta={{ label: "View seeker packages", href: "/pricing/job-seekers" }}
       stats={[
-        { value: "10K+", label: "Active jobs" },
-        { value: "500+", label: "Companies" },
+        { value: formatStat(stats.jobCount), label: "Active jobs" },
+        { value: formatStat(stats.companyCount), label: "Companies" },
         { value: "Free", label: "For seekers" },
         { value: "24/7", label: "Support" },
       ]}

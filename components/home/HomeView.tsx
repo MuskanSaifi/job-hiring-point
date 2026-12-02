@@ -9,6 +9,8 @@ import { MobileAppPromo } from "./MobileAppPromo";
 import { RecentActivity } from "./RecentActivity";
 import { CategoryTile } from "./CategoryTile";
 import { Briefcase, Building2, Sparkles } from "lucide-react";
+import { AudienceCounters } from "./AudienceCounters";
+import { formatStat, PUBLIC_STAT_PREFIX } from "@/lib/public-stats";
 
 export type HomeCategory = {
   _id: string;
@@ -63,10 +65,18 @@ export function HomeView({
   categories,
   popularJobs,
   companies = [],
+  jobSeekerCount = PUBLIC_STAT_PREFIX.jobSeekers,
+  recruiterCount = PUBLIC_STAT_PREFIX.recruiters,
+  jobCount = PUBLIC_STAT_PREFIX.activeJobs,
+  companyCount = PUBLIC_STAT_PREFIX.companies,
 }: {
   categories: HomeCategory[];
   popularJobs: HomeJob[];
   companies?: HomeCompany[];
+  jobSeekerCount?: number;
+  recruiterCount?: number;
+  jobCount?: number;
+  companyCount?: number;
 }) {
   const displayCats = categories.slice(0, 8);
   const displayCompanies =
@@ -118,7 +128,7 @@ export function HomeView({
                     Create Profile
                   </Link>
                 </div>
-                <HeroQuickStats />
+                <HeroQuickStats jobCount={jobCount} companyCount={companyCount} />
               </div>
 
               <div className="relative z-10 order-2 mx-auto w-full max-w-[300px] sm:order-3 sm:max-w-[360px] lg:order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:mx-0 lg:max-w-[440px] lg:justify-self-end">
@@ -138,16 +148,21 @@ export function HomeView({
                     />
                   </div>
 
-                  <div className="absolute -left-3 top-[6%] z-20 hidden rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
+                  <AudienceCounters
+                    jobSeekerCount={jobSeekerCount}
+                    recruiterCount={recruiterCount}
+                  />
+
+                  <div className="absolute -left-3 top-[22%] z-20 hidden rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
                     <Briefcase className="size-7 text-brand-light" />
                     <p className="mt-1.5 text-xs font-bold text-slate-900 md:text-sm">
-                      10K+ Jobs Available
+                      {formatStat(jobCount)} Jobs Available
                     </p>
                   </div>
                   <div className="absolute -right-3 top-[28%] z-20 hidden rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
                     <Building2 className="size-7 text-brand-light" />
                     <p className="mt-1.5 text-xs font-bold text-slate-900 md:text-sm">
-                      500+ Top Companies
+                      {formatStat(companyCount)} Top Companies
                     </p>
                   </div>
                   <div className="absolute bottom-[30%] -right-3 z-20 hidden rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-sm sm:block">
@@ -168,7 +183,7 @@ export function HomeView({
                       ))}
                     </div>
                     <p className="mt-2 text-xs font-bold text-slate-900 md:text-sm">
-                      8K+ Happy Candidates
+                      {formatStat(jobSeekerCount)} Happy Candidates
                     </p>
                   </div>
                 </div>
@@ -186,7 +201,11 @@ export function HomeView({
           </div>
         </section>
 
-        <StatsBar />
+        <StatsBar
+          jobCount={jobCount}
+          companyCount={companyCount}
+          candidateCount={jobSeekerCount}
+        />
       </div>
 
       {/* Categories */}

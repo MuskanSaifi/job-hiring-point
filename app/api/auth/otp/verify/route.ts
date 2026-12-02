@@ -1,22 +1,15 @@
-import bcrypt from "bcryptjs";
-import crypto from "crypto";
 import { connectDB } from "@/lib/db";
 import { issueAuthResponse } from "@/lib/auth-response";
+import { completeRegistration } from "@/lib/complete-registration";
 import { verifyOtpCode } from "@/lib/otp-sms";
 import { parseContactInput } from "@/lib/contact";
 import { normalizeEmail, normalizePhone } from "@/lib/phone";
 import { jsonError } from "@/lib/api-helpers";
 import { normalizeRole } from "@/lib/roles";
 import { parseJsonBody, otpVerifySchema } from "@/lib/validation/request";
-import {
-  conflictResponse,
-  duplicateKeyResponse,
-  findAuthConflict,
-} from "@/lib/auth-uniqueness";
-import { JobSeekerProfile } from "@/models/JobSeekerProfile";
+import { duplicateKeyResponse } from "@/lib/auth-uniqueness";
 import { OtpSession } from "@/models/OtpSession";
 import { User } from "@/models/User";
-import { Company } from "@/models/Company";
 
 const MAX_ATTEMPTS = 5;
 
@@ -92,60 +85,26 @@ export async function POST(req: Request) {
     }
 
     if (purpose === "register") {
-      const role = normalizeRole(session.role ?? "");
-      if (!role || role === "admin" || (role !== "job_seeker" && role !== "recruiter")) {
-        return jsonError("Invalid account type");
-      }
-
       const email = normalizeEmail(session.email ?? "");
       if (!email) return jsonError("Registration session invalid. Start again.", 400);
 
-      const phone = session.phone ? normalizePhone(session.phone) ?? undefined : undefined;
-
-      const conflict = await findAuthConflict({ email, phone });
-      if (conflict) {
+      const created = await completeRegistration({
+        email,
+        phone: session.phone,
+        name: session.name,
+        role: session.role ?? "",
+        companyWebsite: session.companyWebsite,
+      });
+      if ("error" in created) {
         await OtpSession.deleteMany({ identifier: sessionKey, purpose });
-        return conflictResponse(conflict);
+        return created.error;
       }
 
-      try {
-        const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
-        const user = await User.create({
-          email,
-          phone,
-          phoneVerified: !!phone,
-          passwordHash,
-          name: session.name?.trim() || "User",
-          role,
-        });
-
-        if (role === "job_seeker") {
-          await JobSeekerProfile.create({
-            userId: user._id,
-            phone,
-            skills: [],
-            education: [],
-          });
-        }
-
-        if (role === "recruiter") {
-          await Company.create({
-            ownerId: user._id,
-            name: `${user.name}'s Company`,
-            website: session.companyWebsite ?? undefined,
-          });
-        }
-
-        await OtpSession.deleteMany({
-          purpose: "register",
-          $or: [{ identifier: sessionKey }, { email }],
-        });
-        return issueAuthResponse(user);
-      } catch (createErr) {
-        const dup = duplicateKeyResponse(createErr);
-        if (dup) return dup;
-        throw createErr;
-      }
+      await OtpSession.deleteMany({
+        purpose: "register",
+        $or: [{ identifier: sessionKey }, { email }],
+      });
+      return issueAuthResponse(created.user);
     }
 
     const user = session.phone

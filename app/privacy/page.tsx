@@ -30,11 +30,12 @@ export default function PrivacyPage() {
         <LegalIntro>
           <p>
             This Privacy Policy (&quot;Privacy Policy&quot;) applies to your use of (a) the
-            website:{" "}
+            website{" "}
             <LegalLink href="https://jobhiringpoint.com" external>
               https://jobhiringpoint.com
             </LegalLink>{" "}
-            (&quot;Platform&quot;), and (b) the recruitment and career-related services offered
+            and the Job Hiring Point apps for iOS and Android (together, the
+            &quot;Platform&quot;), and (b) the recruitment and career-related services offered
             through the Platform (hereinafter collectively referred to as
             &quot;Services&quot;), owned, controlled, and operated by Job Hiring Point
             (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).

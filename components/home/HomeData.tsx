@@ -3,6 +3,7 @@ import { isDbInCooldown, tryConnectDB } from "@/lib/db";
 import { listCategoriesWithLiveCounts } from "@/lib/category-queries";
 import { listCompaniesWithJobCounts } from "@/lib/company-queries";
 import { Job } from "@/models/Job";
+import { loadPublicStats } from "@/lib/public-stats";
 import { HomeView } from "@/components/home/HomeView";
 import type { HomeCategory, HomeCompany, HomeJob } from "@/components/home/HomeView";
 
@@ -14,7 +15,7 @@ async function loadHomeData() {
   const conn = await tryConnectDB();
   if (!conn) throw new Error("db-unavailable");
 
-  const [rawCategories, rawJobs, rawCompanies] = await Promise.all([
+  const [rawCategories, rawJobs, rawCompanies, stats] = await Promise.all([
     listCategoriesWithLiveCounts(),
     Job.find({ status: "published" })
       .sort({ isFeatured: -1, featuredExpiry: -1, createdAt: -1 })
@@ -25,6 +26,7 @@ async function loadHomeData() {
       )
       .lean(),
     listCompaniesWithJobCounts(8),
+    loadPublicStats(),
   ]);
 
   return {
@@ -62,10 +64,14 @@ async function loadHomeData() {
         : null,
     })),
     companies: rawCompanies,
+    jobSeekerCount: stats.jobSeekerCount,
+    recruiterCount: stats.recruiterCount,
+    jobCount: stats.jobCount,
+    companyCount: stats.companyCount,
   };
 }
 
-const getCachedHomeData = unstable_cache(loadHomeData, ["home-page-data-v3"], {
+const getCachedHomeData = unstable_cache(loadHomeData, ["home-page-data-v7"], {
   revalidate: 60,
 });
 
@@ -79,6 +85,10 @@ export async function HomeData() {
         categories={data.categories}
         popularJobs={data.popularJobs}
         companies={data.companies}
+        jobSeekerCount={data.jobSeekerCount}
+        recruiterCount={data.recruiterCount}
+        jobCount={data.jobCount}
+        companyCount={data.companyCount}
       />
     );
   } catch {

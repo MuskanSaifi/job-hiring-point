@@ -29,12 +29,14 @@ export default function TermsPage() {
             <LegalLink href="https://jobhiringpoint.com" external>
               https://jobhiringpoint.com
             </LegalLink>{" "}
-            (&quot;Platform&quot;) and the recruitment services provided by Job Hiring Point
+            and the Job Hiring Point apps for iOS and Android (together, the
+            &quot;Platform&quot;) and the recruitment services provided by Job Hiring Point
             (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
           </p>
           <p>
             Please read these Terms carefully before accessing or using the Platform. These
-            Terms incorporate our <LegalLink href="/privacy">Privacy Policy</LegalLink> and any
+            Terms incorporate our <LegalLink href="/privacy">Privacy Policy</LegalLink>, our{" "}
+            <LegalLink href="/community-guidelines">Community Guidelines</LegalLink>, and any
             additional guidelines or policies published on the Platform. By accessing or using
             the Platform, you acknowledge that you have read, understood, and agreed to be bound
             by these Terms, creating a binding contractual relationship between you and Job
@@ -149,9 +151,16 @@ export default function TermsPage() {
               "Use automated tools (bots, spiders, scrapers) to collect data from the Platform;",
               "Transmit viruses, malware, or harmful code;",
               "Upload content that is obscene, defamatory, harmful to children, or violates the security and sovereignty of India;",
+              "Post a fake job, harass another user, or send sexual, hateful, or threatening messages;",
               "Reverse engineer or disassemble any part of the Platform.",
             ]}
           />
+          <p>
+            Jobs, profiles, and messages are user content. You can report them in the app or
+            through our grievance form. We review reports of objectionable content within 24
+            hours and may remove the content and suspend the account. See the{" "}
+            <LegalLink href="/community-guidelines">Community Guidelines</LegalLink>.
+          </p>
         </LegalSection>
 
         <LegalSection title="8. Disclaimer and Limitation of Liability">

@@ -85,7 +85,7 @@ export function LoginForm({ defaultRole }: LoginFormProps = {}) {
 
         {!showPassword ? (
           <>
-            <p className="text-xs font-semibold text-slate-500">Sign in with OTP (recommended)</p>
+            <p className="text-xs font-semibold text-slate-500">Sign in with mobile OTP</p>
             <IdentityOtpAuth
               purpose="login"
               role={role}
@@ -121,7 +121,7 @@ export function LoginForm({ defaultRole }: LoginFormProps = {}) {
           className="w-full text-center text-sm font-semibold text-brand-light hover:underline"
           onClick={() => setShowPassword((v) => !v)}
         >
-          {showPassword ? "← Use mobile / email OTP instead" : "Have a password? Sign in with email"}
+          {showPassword ? "← Use mobile OTP instead" : "Have a password? Sign in with email"}
         </button>
 
         <p className="text-center text-xs text-slate-500">

@@ -33,7 +33,7 @@ export function AuthShell({ title, subtitle, role = "job_seeker", children, foot
   const benefits = BENEFITS[role] ?? BENEFITS.job_seeker;
 
   return (
-    <div className="min-h-[calc(100vh-8rem)] bg-gradient-to-br from-brand-50 via-white to-orange-50/30 px-4 py-8 md:py-12">
+    <div className="min-h-[calc(100vh-8rem)] overflow-x-hidden bg-gradient-to-br from-brand-50 via-white to-orange-50/30 px-4 py-8 md:py-12">
       <div className="mx-auto grid w-full max-w-5xl items-start gap-8 lg:grid-cols-[1fr_420px] lg:gap-12">
         {/* Left — trust panel (desktop) */}
         <div className="hidden lg:block">
@@ -63,7 +63,10 @@ export function AuthShell({ title, subtitle, role = "job_seeker", children, foot
         {/* Right — form card */}
         <div className="w-full lg:max-w-[420px] lg:justify-self-end">
           <div className="mb-6 flex justify-center lg:hidden">
-            <Logo imageClassName="h-11 w-auto sm:h-12" />
+            <Logo
+              className="max-w-[min(68vw,180px)]"
+              imageClassName="h-8 w-auto max-w-full sm:h-9"
+            />
           </div>
 
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_8px_40px_-12px_rgba(0,45,98,0.12)] md:p-8">

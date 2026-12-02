@@ -8,13 +8,15 @@ import {
   Users,
 } from "lucide-react";
 import { MarketingLanding } from "@/components/marketing/MarketingLanding";
+import { formatStat, loadPublicStats } from "@/lib/public-stats";
 
 export const metadata: Metadata = {
   title: "For Recruiters",
   description: "Post jobs, review applicants, and hire faster with Job Hiring Point.",
 };
 
-export default function RecruitersPage() {
+export default async function RecruitersPage() {
+  const stats = await loadPublicStats();
   return (
     <MarketingLanding
       badge="For recruiters"
@@ -23,7 +25,7 @@ export default function RecruitersPage() {
       primaryCta={{ label: "Post a hiring requirement", href: "/hire" }}
       secondaryCta={{ label: "View hiring packages", href: "/pricing/recruiters" }}
       stats={[
-        { value: "8K+", label: "Candidates" },
+        { value: formatStat(stats.jobSeekerCount), label: "Candidates" },
         { value: "3 plans", label: "From free" },
         { value: "ATS", label: "Built-in" },
         { value: "Razorpay", label: "Secure pay" },

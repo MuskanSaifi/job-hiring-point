@@ -162,6 +162,9 @@ export function Footer() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs md:flex-row">
           <p>© {new Date().getFullYear()} Job Hiring Point. All rights reserved.</p>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+            <Link href="/about" className="hover:text-white">
+              About
+            </Link>
             <Link href="/privacy" className="hover:text-white">
               Privacy
             </Link>
@@ -176,6 +179,9 @@ export function Footer() {
             </Link>
             <Link href="/security" className="hover:text-white">
               Security
+            </Link>
+            <Link href="/community-guidelines" className="hover:text-white">
+              Community guidelines
             </Link>
             <Link href="/grievance" className="hover:text-white">
               Grievance

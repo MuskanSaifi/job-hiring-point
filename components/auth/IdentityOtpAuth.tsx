@@ -57,7 +57,6 @@ export function IdentityOtpAuth({
   const [otp, setOtp] = useState("");
   const [regStep, setRegStep] = useState<RegStep>("email");
   const [loginStep, setLoginStep] = useState<LoginStep>("identifier");
-  const [channel, setChannel] = useState<"sms" | "email">("sms");
   const [masked, setMasked] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -155,6 +154,7 @@ export function IdentityOtpAuth({
       const res = await fetch("/api/auth/otp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -163,8 +163,12 @@ export function IdentityOtpAuth({
         return;
       }
 
+      if (data.registeredWithoutOtp && data.user) {
+        onSuccess(data.user);
+        return;
+      }
+
       setIdentifier(data.identifier as string);
-      setChannel(data.channel as "sms" | "email");
       setMasked(data.masked as string);
       setRegStep("otp");
       setCountdown(60);
@@ -243,7 +247,11 @@ export function IdentityOtpAuth({
     setError(null);
     const trimmed = loginInput.trim();
     if (!trimmed) {
-      setError("Enter your email or mobile number");
+      setError("Enter your mobile number");
+      return;
+    }
+    if (trimmed.includes("@")) {
+      setError("OTP is sent only to a mobile number. Sign in with your email and password.");
       return;
     }
 
@@ -269,7 +277,6 @@ export function IdentityOtpAuth({
       }
 
       setIdentifier(data.identifier as string);
-      setChannel(data.channel as "sms" | "email");
       setMasked(data.masked as string);
       setLoginStep("otp");
       setCountdown(60);
@@ -313,17 +320,8 @@ export function IdentityOtpAuth({
     return (
       <form onSubmit={verifyOtp} className="space-y-4">
         <p className="text-sm text-slate-600">
-          {channel === "sms" ? (
-            <>
-              6-digit SMS OTP sent to{" "}
-              <span className="font-semibold text-brand">{masked}</span>
-            </>
-          ) : (
-            <>
-              Enter the {OTP_LENGTH}-digit code sent to{" "}
-              <span className="font-semibold text-brand">{masked}</span>
-            </>
-          )}
+          6-digit SMS OTP sent to{" "}
+          <span className="font-semibold text-brand">{masked}</span>
         </p>
 
         <Field label={otpFieldLabel()} required>
@@ -355,7 +353,7 @@ export function IdentityOtpAuth({
               setError(null);
             }}
           >
-            ← Change email / mobile
+            ← Change mobile
           </button>
           <button
             type="button"
@@ -379,7 +377,7 @@ export function IdentityOtpAuth({
       <form onSubmit={verifyOtp} className="space-y-4">
         <AuthStepBar steps={stepLabels} activeIndex={regStepIndex()} />
         <p className="text-sm text-slate-600">
-          {channel === "sms" ? "6-digit SMS OTP sent to " : "6-digit email OTP sent to "}
+          6-digit SMS OTP sent to{" "}
           <span className="font-semibold text-brand">{masked}</span>
         </p>
 
@@ -646,17 +644,18 @@ export function IdentityOtpAuth({
 
   return (
     <div className="space-y-4">
-      <Field label="Email or mobile number" required>
+      <Field label="Mobile number" required>
         <TextInput
-          type="text"
-          autoComplete="username"
-          placeholder="you@example.com or 9876543210"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="tel"
+          placeholder="9876543210"
           value={loginInput}
           onChange={(e) => setLoginInput(e.target.value)}
         />
       </Field>
       <p className="text-xs text-slate-500">
-        We’ll send a 6-digit OTP by SMS (or email if no mobile is on file).
+        A 6-digit OTP is sent by SMS only. Email sign-in uses your password.
       </p>
 
       {error ? <p className="text-sm text-red-600">{error}</p> : null}

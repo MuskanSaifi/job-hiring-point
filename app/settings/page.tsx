@@ -36,7 +36,7 @@ export default function SettingsPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">Email sign-in</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Sign in with email OTP on the login page, or set a password via{" "}
+              Sign in with your email and password. You can set or reset it from{" "}
               <button
                 type="button"
                 onClick={() => router.push("/forgot-password")}
